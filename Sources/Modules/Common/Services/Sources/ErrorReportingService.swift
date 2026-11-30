@@ -166,7 +166,7 @@ final class ErrorReportingService: AlertKit.ReportDelegate {
                 }
 
                 Logger.setReportsErrorsAutomatically(false)
-                Logger.log(error, with: .toast)
+                Logger.log(error, with: .toastInPrerelease)
                 Logger.setReportsErrorsAutomatically(true)
 
                 return

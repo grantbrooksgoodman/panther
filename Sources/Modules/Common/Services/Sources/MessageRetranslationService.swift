@@ -177,7 +177,7 @@ struct MessageRetranslationService {
                         } catch {
                             Logger.log(
                                 error,
-                                with: .toast
+                                with: .toastInPrerelease
                             )
                         }
                     }
