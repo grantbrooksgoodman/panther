@@ -56,7 +56,7 @@ struct ReactionDetailsPageView: View {
                     foregroundColor: Colors.doneHeaderItemForeground
                 ) { viewModel.send(.doneHeaderItemTapped) },
                 attributes: .init(sizeClass: .sheet),
-                usesV26Attributes: !Application.isInPrevaricationMode
+                usesGlassAttributes: !Application.isInPrevaricationMode
             )
             .navigationBarItemGlassTint(
                 Colors.navigationBarItemGlassTint,

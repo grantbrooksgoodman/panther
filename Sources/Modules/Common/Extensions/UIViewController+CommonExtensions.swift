@@ -115,8 +115,8 @@ extension UIViewController {
                 height: navigationBarHeight
             ))
 
-            bottomOverlayView.backgroundColor = UIApplication.iOS26IsAvailable ? .white : .init(hex: 0xF8F8F8)
-            topOverlayView.backgroundColor = UIApplication.iOS26IsAvailable ? .white : .init(hex: 0xF8F8F8)
+            bottomOverlayView.backgroundColor = .white
+            topOverlayView.backgroundColor = .white
 
             bottomOverlayView.tag = coreUI.semTag(for: "SF_SAFARI_VIEW_CONTROLLER_OVERLAY_VIEW")
             topOverlayView.tag = coreUI.semTag(for: "SF_SAFARI_VIEW_CONTROLLER_OVERLAY_VIEW")

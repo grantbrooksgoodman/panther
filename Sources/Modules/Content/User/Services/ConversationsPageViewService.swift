@@ -93,12 +93,7 @@ final class ConversationsPageViewService {
         }
 
         Task {
-            @Dependency(\.commonServices.pushToken) var pushTokenService: PushTokenService
-            do throws(Exception) {
-                try await pushTokenService.updatePushTokensForCurrentUser()
-            } catch {
-                Logger.log(error)
-            }
+            await updatePushTokensForCurrentUser()
         }
     }
 
@@ -118,7 +113,6 @@ final class ConversationsPageViewService {
 
         Task.delayed(by: .seconds(1)) { @MainActor in
             await showPromptsIfNeeded()
-            startSettingSearchBarAppearance()
         }
 
         enableOfflineModeSideEffects()
@@ -420,7 +414,6 @@ final class ConversationsPageViewService {
 
     /// - NOTE: Fixes a bug in which upon the initial appearance of the view (in iOS 26 GM), the search bar background would not render properly.
     private func fixSearchBarAppearance() {
-        guard UIApplication.isFullyV26Compatible else { return }
         var searchBarTextFieldBackgroundColor: UIColor {
             .init(
                 hex: ThemeService.isDarkModeActive ? 0x1F1F1F : 0xF5F5F5
@@ -589,26 +582,14 @@ final class ConversationsPageViewService {
         }
     }
 
-    private func startSettingSearchBarAppearance() {
-        guard Application.isInPrevaricationMode,
-              !UIApplication.isFullyV26Compatible else { return }
-
-        var misconfiguredSearchFieldBackgroundViews: [UIView] {
-            uiApplication
-                .presentedViews
-                .compactMap { $0 as? UISearchBar }
-                .flatMap(\.traversedSubviews)
-                .filter { $0.descriptor == "_UISearchBarSearchFieldBackgroundView" }
-                .filter { $0.backgroundColor != .init(hex: 0xE7E7E9) }
-        }
-
-        if !chatPageState.isPresented,
-           !uiApplication.isPresentingSheet {
-            misconfiguredSearchFieldBackgroundViews.forEach { $0.backgroundColor = .init(hex: 0xE7E7E9) }
-        }
-
-        Task.delayed(by: .milliseconds(10)) { @MainActor [weak self] in
-            self?.startSettingSearchBarAppearance()
+    /// Nonisolated so that the non-Sendable push token service is
+    /// resolved and consumed outside the main actor's region.
+    private nonisolated func updatePushTokensForCurrentUser() async {
+        @Dependency(\.commonServices.pushToken) var pushTokenService: PushTokenService
+        do throws(Exception) {
+            try await pushTokenService.updatePushTokensForCurrentUser()
+        } catch {
+            Logger.log(error)
         }
     }
 }

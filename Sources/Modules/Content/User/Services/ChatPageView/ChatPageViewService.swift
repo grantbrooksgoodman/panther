@@ -212,7 +212,6 @@ final class ChatPageViewService {
 
         guard configuration == .default else { return }
         NavigationBar.setAppearance(.chatPageView)
-        startSettingNavigationBarButtonItemAppearance()
     }
 
     /// Completes the page's appearance.
@@ -488,11 +487,6 @@ final class ChatPageViewService {
         StatusBar.overrideStyle(.appAware)
         UIView.dismissCurrentContextMenu()
 
-        if !UIApplication.isFullyV26Compatible {
-            viewController?.navigationController?.isNavigationBarHidden = true
-            viewController?.navigationController?.isNavigationBarHidden = false
-        }
-
         updateCollectionViewBackgroundColor()
         reloadCollectionView()
     }
@@ -734,29 +728,6 @@ final class ChatPageViewService {
                 collectionView: collectionView,
                 viewController: viewController
             )
-        }
-    }
-
-    private func startSettingNavigationBarButtonItemAppearance() {
-        guard !UIApplication.isFullyV26Compatible,
-              chatPageState.isPresented else { return }
-        guard let leafViewController = uiApplication.keyViewController?.leafViewController,
-              leafViewController.descriptor == Strings.leafViewControllerID else {
-            Task.delayed(by: .seconds(1)) { @MainActor [weak self] in
-                self?.startSettingNavigationBarButtonItemAppearance()
-            }
-            return
-        }
-
-        let misconfiguredBarButtonItemViews: [UIButton] = uiApplication
-            .presentedViews
-            .compactMap { $0 as? UIButton }
-            .filter { String(type(of: $0.self)) == Strings.barButtonItemViewID }
-            .filter { $0.tintColor != (Application.isInPrevaricationMode ? .navigationBarTitle : .accent) }
-
-        misconfiguredBarButtonItemViews.forEach { $0.tintColor = Application.isInPrevaricationMode ? .navigationBarTitle : .accent }
-        Task.delayed(by: .milliseconds(Floats.setNavigationBarButtonItemAppearanceDelayMilliseconds)) { @MainActor in
-            startSettingNavigationBarButtonItemAppearance()
         }
     }
 

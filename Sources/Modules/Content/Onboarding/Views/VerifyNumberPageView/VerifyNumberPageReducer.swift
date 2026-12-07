@@ -250,7 +250,7 @@ struct VerifyNumberPageReducer: Reducer {
                 }
             } else {
                 let phoneNumber = state.phoneNumber
-                return .task { @MainActor in
+                return .task {
                     @Dependency(\.networking.auth) var auth: any AuthDelegate
                     do throws(Exception) {
                         return try await .verifyPhoneNumberReturned(

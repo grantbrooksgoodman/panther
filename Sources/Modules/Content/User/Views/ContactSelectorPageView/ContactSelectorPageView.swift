@@ -75,7 +75,7 @@ struct ContactSelectorPageView: View {
                     showsDivider: false,
                     sizeClass: .sheet
                 ),
-                usesV26Attributes: !Application.isInPrevaricationMode
+                usesGlassAttributes: !Application.isInPrevaricationMode
             )
             .if(viewModel.shouldShowInviteButton) {
                 $0.navigationBarItemGlassTint(
@@ -127,7 +127,7 @@ struct ContactSelectorPageView: View {
                                 if let contactPair = pairsForLetter.itemAt(index) {
                                     ContactPairCellView(
                                         contactPair: contactPair,
-                                        isInspectable: UIApplication.isFullyV26Compatible
+                                        isInspectable: true
                                     ) {
                                         viewModel.send(.selectedContactPairChanged(contactPair))
                                     }

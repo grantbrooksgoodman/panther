@@ -113,19 +113,8 @@ struct SettingsPageView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background { statusBarBackgroundView }
         .interactiveDismissDisabled()
-        .if(
-            UIApplication.isFullyV26Compatible
-        ) { body in
-            body
-                .background { statusBarBackgroundView }
-        } else: { body in
-            body
-                .preferredStatusBarStyle(
-                    .conditionalLightContent,
-                    restoreOnDisappear: !Application.isInPrevaricationMode
-                )
-        }
         .sheet(item: sheetBinding) { sheetView(for: $0) }
         .onFirstAppear {
             viewModel.send(.viewAppeared)
@@ -194,18 +183,8 @@ struct SettingsPageView: View {
 
     private var doneToolbarButton: NavigationWindow.Toolbar.Item {
         .init(placement: .topBarTrailing) {
-            if UIApplication.isFullyV26Compatible {
-                Components.v26DoneButton {
-                    viewModel.send(.doneToolbarButtonTapped)
-                }
-            } else {
-                Components.button(
-                    viewModel.doneToolbarButtonText,
-                    font: .systemSemibold,
-                    foregroundColor: .navigationBarButton
-                ) {
-                    viewModel.send(.doneToolbarButtonTapped)
-                }
+            Components.checkmarkDoneButton {
+                viewModel.send(.doneToolbarButtonTapped)
             }
         }
     }

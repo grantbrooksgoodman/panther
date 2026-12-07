@@ -356,7 +356,7 @@ struct SignInPageReducer: Reducer {
         case let .getUserReturned(accountExists):
             if accountExists {
                 let phoneNumber = state.phoneNumber
-                let verifyPhoneNumberTask: Effect<Action> = .task { @MainActor in
+                let verifyPhoneNumberTask: Effect<Action> = .task {
                     @Dependency(\.networking.auth) var auth: any AuthDelegate
                     do throws(Exception) {
                         return try await .verifyPhoneNumberReturned(
@@ -418,7 +418,7 @@ struct SignInPageReducer: Reducer {
             case .verificationCode:
                 let authID = state.authID
                 let verificationCode = state.verificationCode
-                let authenticateUserTask: Effect<Action> = .task { @MainActor in
+                let authenticateUserTask: Effect<Action> = .task {
                     @Dependency(\.networking.auth) var auth: any AuthDelegate
                     do throws(Exception) {
                         return try await .authenticateUserReturned(

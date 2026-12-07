@@ -162,9 +162,6 @@ struct SettingsPageReducer: Reducer {
 
         /* MARK: Properties */
 
-        /// The localized text the done button displays.
-        let doneToolbarButtonText = Localized(.done).wrappedValue
-
         /// The page's navigation title.
         let navigationTitle = Localized(.settings).wrappedValue.removingOccurrences(of: ["…"])
 

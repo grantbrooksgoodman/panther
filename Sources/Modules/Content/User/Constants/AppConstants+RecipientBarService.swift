@@ -37,11 +37,11 @@ extension AppConstants.CGFloats.ChatPageViewService {
         }
 
         enum ContactSelectionUI {
-            /* MARK: Properties */
-
             static let adjacentViewSpacing: CGFloat = 2
 
             static let contactLabelSystemFontSize: CGFloat = 16
+            static let contactViewAlpha: CGFloat = 0.85
+            static let contactViewCornerRadius: CGFloat = 12
             static let contactViewFrameHeight: CGFloat = 30
             static let contactViewFrameXOrigin: CGFloat = 40
             static let contactViewMaximumWidthDivisor: CGFloat = 2
@@ -55,56 +55,27 @@ extension AppConstants.CGFloats.ChatPageViewService {
 
             static let selectedContactPairsMaximum: CGFloat = 10
             static let sublevelCount: CGFloat = 10
-
-            static let v26ContactViewAlpha: CGFloat = 0.85
-
-            /* MARK: Computed Properties */
-
-            @MainActor
-            static var contactViewCornerRadius: CGFloat {
-                UIApplication.isFullyV26Compatible ? 12 : 6
-            }
         }
 
         enum Layout {
-            /* MARK: Properties */
-
-            static let borderHeight: CGFloat = 0.3
-
             static let frameHeight: CGFloat = 54
+            static let frameWidthDecrement: CGFloat = 50
 
             static let glassEffectViewAlpha: CGFloat = 0.95
             static let glassEffectViewCornerRadius: CGFloat = 28
 
-            static let lightBackgroundColorAlphaComponent: CGFloat = 0.98
-
+            static let selectContactButtonFrameHeight: CGFloat = 22
+            static let selectContactButtonFrameWidth: CGFloat = 22
             static let selectContactButtonMinXDecrement: CGFloat = 5
+            static let selectContactButtonXOriginDecrement: CGFloat = 40
 
+            static let textFieldFrameHeight: CGFloat = 24
             static let textFieldWidthDecrement: CGFloat = 85
             static let textFieldXOriginIncrement: CGFloat = 5
             static let toLabelFontSize: CGFloat = 14
             static let toLabelXOrigin: CGFloat = 15
 
-            static let v26FrameWidthDecrement: CGFloat = 50
-            static let v26TextFieldFrameHeight: CGFloat = 24
-            static let v26YOriginIncrement: CGFloat = 10
-
-            /* MARK: Computed Properties */
-
-            @MainActor
-            static var selectContactButtonXOriginDecrement: CGFloat {
-                UIApplication.isFullyV26Compatible ? 40 : 10
-            }
-
-            @MainActor
-            static var selectContactButtonFrameHeight: CGFloat {
-                UIApplication.isFullyV26Compatible ? 22 : 26
-            }
-
-            @MainActor
-            static var selectContactButtonFrameWidth: CGFloat {
-                UIApplication.isFullyV26Compatible ? 22 : 26
-            }
+            static let yOriginIncrement: CGFloat = 10
         }
 
         enum UITextFieldDelegate { // swiftlint:disable:next identifier_name
@@ -129,14 +100,6 @@ extension AppConstants.Colors.ChatPageViewService {
         }
 
         enum Layout {
-            static let darkBorder = Color(hex: 0x3C3C_434A)
-            static let lightBorder = Color(hex: 0xDCDCDD)
-
-            @MainActor
-            static let lightBackground = Color(
-                uiColor: Application.isInPrevaricationMode ? .init(hex: 0xF8F8F8) : .white
-            )
-
             static let toLabelText = Color(.gray)
         }
     }

@@ -89,15 +89,16 @@ struct NewChatPageReducer: Reducer {
         /// The conversation being composed.
         var conversation: Conversation = .empty
 
-        /// The text the done button displays.
-        var doneToolbarButtonText = ""
-
         /// A Boolean value that indicates whether the done button is enabled.
         var isDoneToolbarButtonEnabled = true
 
         /// A Boolean value that indicates whether the PenPals button is enabled. Disabled while
         /// a recipient who is not a pen pal is selected.
         var isPenPalsToolbarButtonEnabled = true
+
+        /// The identity of the navigation bar proxy. Regenerated to rebuild it once the first
+        /// message is sent.
+        var navigationBarProxyViewID = UUID()
 
         /// The page's navigation title.
         var navigationTitle = ""
@@ -111,10 +112,6 @@ struct NewChatPageReducer: Reducer {
 
         /// A Boolean value that indicates whether the done button uses a bold font.
         var shouldUseBoldDoneToolbarButton = false
-
-        /// The identity of the navigation bar proxy. Regenerated to rebuild it once the first
-        /// message is sent.
-        var v26NavigationBarProxyViewID = UUID()
 
         /* MARK: Computed Properties */
 
@@ -157,7 +154,6 @@ struct NewChatPageReducer: Reducer {
         case .viewAppeared:
             services.analytics.logEvent(.accessNewChatPage)
 
-            state.doneToolbarButtonText = Localized(.cancel).wrappedValue
             state.navigationTitle = Application.isInPrevaricationMode ? "Create chat" : Localized(.newMessage).wrappedValue
             state.shouldShowPenPalsToolbarButton = entitySession.user.currentUser?.isPenPalsParticipant ?? false
 
@@ -178,13 +174,10 @@ struct NewChatPageReducer: Reducer {
                       currentConversation
                   ) else { return .none }
 
-            state.doneToolbarButtonText = Localized(.done).wrappedValue
+            state.navigationBarProxyViewID = UUID()
             state.navigationTitle = cellViewData.titleLabelText
             state.shouldShowPenPalsToolbarButton = false
             state.shouldUseBoldDoneToolbarButton = true
-
-            guard UIApplication.isFullyV26Compatible else { return .none }
-            state.v26NavigationBarProxyViewID = UUID()
 
         case let .getRandomPenPalsParticipantFailed(exception):
             Logger.log(

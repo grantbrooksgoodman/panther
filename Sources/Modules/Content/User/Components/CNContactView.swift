@@ -27,6 +27,11 @@ struct CNContactView: View {
 
     // MARK: - Properties
 
+    private static let platterGlassViewDescriptors: Set<String> = [
+        "PlatterGlassView", // iOS 26
+        "UIPlatformGlassInteractionView", // iOS 27
+    ]
+
     private let cnContact: CNContact
     private let isUnknown: Bool
     private let navigationBarAppearance: NavigationBarAppearance
@@ -58,9 +63,6 @@ struct CNContactView: View {
     var body: some View {
         ThemedView {
             _CNContactView(cnContact, isUnknown: isUnknown)
-                .if(!UIApplication.isFullyV26Compatible) {
-                    $0.navigationBarBackButtonHidden()
-                }
                 .navigationTitle("\u{2800}")
                 .background(Color.groupedContentBackground)
                 .ignoresSafeArea(.container, edges: .bottom)
@@ -68,10 +70,8 @@ struct CNContactView: View {
         .onNavigationTransition(.willAppear) { _ in
             NavigationBar.setAppearance(navigationBarAppearance)
         }
-        .if(UIApplication.isFullyV26Compatible) {
-            $0.onNavigationTransition(.didAppear) { _ in
-                hideExtraBackButton()
-            }
+        .onNavigationTransition(.didAppear) { _ in
+            hideExtraBackButton()
         }
     }
 
@@ -90,7 +90,9 @@ struct CNContactView: View {
                 func platterGlassViews(for containerView: UIView?) -> [UIView]? {
                     containerView?
                         .traversedSubviews
-                        .filter { $0.descriptor == "PlatterGlassView" }
+                        .filter {
+                            Self.platterGlassViewDescriptors.contains($0.descriptor)
+                        }
                 }
 
                 if let viewController = uiApplication

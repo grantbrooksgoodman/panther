@@ -98,8 +98,7 @@ final class RecordingUIService {
                     self.recordingView?.alpha = 0
 
                     if Application.isInPrevaricationMode ||
-                        Application.usesLegacyChatPageInterface ||
-                        !UIApplication.isFullyV26Compatible {
+                        Application.usesLegacyChatPageInterface {
                         self.inputBar.inputTextView.layer.borderWidth = Floats.layerBorderWidth
                     }
 
@@ -345,8 +344,7 @@ final class RecordingUIService {
         recordingView.clipsToBounds = true
         recordingView.layer.cornerRadius = Floats.recordingViewLayerCornerRadius
 
-        if !Application.usesLegacyChatPageInterface,
-           #available(iOS 26, *) {
+        if !Application.usesLegacyChatPageInterface {
             let sendButtonFrame = inputBar.sendButton.convert(
                 inputBar.sendButton.bounds,
                 to: inputBar.contentView

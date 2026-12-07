@@ -21,7 +21,6 @@ import ComponentKit
 struct ContactDetailView: View {
     // MARK: - Constants Accessors
 
-    private typealias Colors = AppConstants.Colors.ContactDetailView
     private typealias Floats = AppConstants.CGFloats.ContactDetailView
     private typealias Strings = AppConstants.Strings.ContactDetailView
 
@@ -90,14 +89,6 @@ struct ContactDetailView: View {
             }
         }
         .padding()
-        .if(
-            UIApplication.isFullyV26Compatible
-        ) {
-            $0.glassEffect(padding: Floats.glassEffectPadding)
-        } else: {
-            $0
-                .background(ThemeService.isDarkModeActive ? Colors.darkBackground : Colors.lightBackground)
-                .cornerRadius(Floats.cornerRadius)
-        }
+        .glassEffect(padding: Floats.glassEffectPadding)
     }
 }

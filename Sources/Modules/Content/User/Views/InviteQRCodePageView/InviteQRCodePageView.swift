@@ -63,7 +63,7 @@ struct InviteQRCodePageView: View {
                         viewModel.send(.doneButtonTapped)
                     },
                     attributes: .init(sizeClass: .sheet),
-                    usesV26Attributes: !Application.isInPrevaricationMode
+                    usesGlassAttributes: !Application.isInPrevaricationMode
                 )
             }
         }

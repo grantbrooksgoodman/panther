@@ -65,7 +65,7 @@ struct RegionMenu: View {
 
                     Components.text(
                         "+\(services.regionDetail.callingCode(regionCode: selectedRegionCode) ?? "1")",
-                        foregroundColor: UIApplication.isFullyV26Compatible ? .titleText : Colors.buttonLabelTextForeground
+                        foregroundColor: .titleText
                     )
                     .multilineTextAlignment(.center)
                 }
@@ -73,25 +73,10 @@ struct RegionMenu: View {
                     minWidth: Floats.buttonLabelVStackFrameMinWidth,
                     minHeight: Floats.buttonLabelVStackFrameMinHeight
                 )
-                .if(
-                    UIApplication.isFullyV26Compatible
-                ) { body in
-                    body.glassEffect(
-                        padding: Floats.buttonLabelGlassEffectPadding,
-                        tint: ThemeService.isDarkModeActive ? Colors.buttonLabelDarkForeground : Colors.buttonLabelLightForeground
-                    )
-                } else: { body in
-                    body
-                        .background(
-                            RoundedRectangle(
-                                cornerRadius: Floats.buttonLabelVStackBackgroundRectangleCornerRadius
-                            )
-                        )
-                        .foregroundStyle(
-                            ThemeService.isDarkModeActive ? Colors.buttonLabelDarkForeground : Colors.buttonLabelLightForeground
-                        )
-                        .shadow(radius: Floats.buttonLabelVStackShadowRadius)
-                }
+                .glassEffect(
+                    padding: Floats.buttonLabelGlassEffectPadding,
+                    tint: ThemeService.isDarkModeActive ? Colors.buttonLabelDarkForeground : Colors.buttonLabelLightForeground
+                )
             }
             .redrawsOnTraitCollectionChange()
         }

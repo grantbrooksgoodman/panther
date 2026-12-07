@@ -76,21 +76,43 @@ struct NewChatPageView: View {
 
     var body: some View {
         ThemedView {
-            VStack {
-                ChatPageView(viewModel.conversation, configuration: .newChat)
-                    .ignoresSafeArea(.keyboard)
-                    .background(
-                        ThemeService.isDarkModeActive && UIApplication.isFullyV26Compatible ? Color.groupedContentBackground : .background
-                    )
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .if(
-                UIApplication.isFullyV26Compatible
+            NavigationWindow(
+                displayMode: .inline,
+                toolbarBackgroundColor: .groupedContentBackground,
+                toolbarItems: [doneToolbarButton],
+                toolbarTitle: .init(viewModel.navigationTitle)
             ) {
-                v26Layout($0)
-            } else: {
-                preV26Layout($0)
+                ZStack(alignment: .top) {
+                    Color.clear
+                        .frame(width: .zero, height: .zero)
+                        .id(viewModel.navigationBarProxyViewID)
+                        .ignoresSafeArea(edges: .top)
+                        .navigationBarAppearance(
+                            .newChatPageView,
+                            restoreOnDisappear: !Application.isInPrevaricationMode
+                        )
+                        .if(viewModel.shouldUseBoldDoneToolbarButton) {
+                            $0.navigationBarItemGlassTint(
+                                Colors.navigationBarItemGlassTint,
+                                for: .trailing
+                            )
+                        }
+
+                    chatPageView
+                        .toolbar {
+                            if viewModel.showsPenPalsToolbarButton {
+                                penPalsToolbarButton
+                            }
+                        }
+
+                    Rectangle()
+                        .fill(.bar)
+                        .frame(height: NavigationBar.height + Floats.navigationBarHeightIncrement)
+                        .ignoresSafeArea(edges: .top)
+                        .opacity(viewModel.navigationBarOpacity)
+                }
             }
+            .background(ThemeService.isDarkModeActive ? Color.groupedContentBackground : .background)
             .foregroundStyle(Color.background)
             .interactiveDismissDisabled()
             .preferredStatusBarStyle(
@@ -104,25 +126,42 @@ struct NewChatPageView: View {
         }
     }
 
+    private var chatPageView: some View {
+        VStack {
+            ChatPageView(viewModel.conversation, configuration: .newChat)
+                .ignoresSafeArea(.keyboard)
+                .background(
+                    ThemeService.isDarkModeActive ? Color.groupedContentBackground : .background
+                )
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     private var doneToolbarButton: NavigationWindow.Toolbar.Item {
         .init(placement: .topBarTrailing) {
             Components.button(
                 symbolName: viewModel.shouldUseBoldDoneToolbarButton ?
                     Strings.doneToolbarButtonImageSystemName :
                     Strings.cancelToolbarButtonImageSystemName,
-                foregroundColor: (UIApplication.isGlassTintingEnabled && viewModel.shouldUseBoldDoneToolbarButton) ?
-                    Colors.tintedGlassToolbarButtonForeground :
-                    .navigationBarButton,
+                foregroundColor: doneToolbarButtonForegroundColor,
                 weight: viewModel.shouldUseBoldDoneToolbarButton ? .bold : .semibold,
                 usesIntrinsicSize: false
             ) {
                 viewModel.send(.doneToolbarButtonTapped)
             }
+            .disabled(!viewModel.isDoneToolbarButtonEnabled)
             .frame(
                 width: Floats.doneToolbarButtonFrameWidth,
                 height: Floats.doneToolbarButtonFrameHeight
             )
         }
+    }
+
+    private var doneToolbarButtonForegroundColor: Color {
+        guard viewModel.isDoneToolbarButtonEnabled else { return .disabled }
+        guard UIApplication.isGlassTintingEnabled,
+              viewModel.shouldUseBoldDoneToolbarButton else { return .navigationBarButton }
+        return Colors.tintedGlassToolbarButtonForeground
     }
 
     private var penPalsToolbarButton: some ToolbarContent {
@@ -147,60 +186,6 @@ struct NewChatPageView: View {
                     )
             }
         }
-    }
-
-    private func preV26Layout(_ content: some View) -> some View {
-        content
-            .header(
-                leftItem: viewModel.showsPenPalsToolbarButton ? headerLeftItem : nil,
-                headerCenterItem,
-                rightItem: headerRightItem,
-                attributes: .init(
-                    showsDivider: viewModel.shouldUseBoldDoneToolbarButton,
-                    sizeClass: .sheet
-                )
-            )
-            .background(Color.background)
-    }
-
-    private func v26Layout(_ content: some View) -> some View {
-        NavigationWindow(
-            displayMode: .inline,
-            toolbarBackgroundColor: .groupedContentBackground,
-            toolbarItems: [doneToolbarButton],
-            toolbarTitle: .init(viewModel.navigationTitle)
-        ) {
-            ZStack(alignment: .top) {
-                Color.clear
-                    .frame(width: .zero, height: .zero)
-                    .id(viewModel.v26NavigationBarProxyViewID)
-                    .ignoresSafeArea(edges: .top)
-                    .navigationBarAppearance(
-                        .newChatPageView,
-                        restoreOnDisappear: !Application.isInPrevaricationMode
-                    )
-                    .if(viewModel.shouldUseBoldDoneToolbarButton) {
-                        $0.navigationBarItemGlassTint(
-                            Colors.navigationBarItemGlassTint,
-                            for: .trailing
-                        )
-                    }
-
-                content
-                    .toolbar {
-                        if viewModel.showsPenPalsToolbarButton {
-                            penPalsToolbarButton
-                        }
-                    }
-
-                Rectangle()
-                    .fill(.bar)
-                    .frame(height: NavigationBar.height + Floats.navigationBarHeightIncrement)
-                    .ignoresSafeArea(edges: .top)
-                    .opacity(viewModel.navigationBarOpacity)
-            }
-        }
-        .background(ThemeService.isDarkModeActive ? Color.groupedContentBackground : .background)
     }
 
     // MARK: - Auxiliary

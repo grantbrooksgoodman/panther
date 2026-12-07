@@ -195,17 +195,54 @@ extension CoreKit.Utilities {
     @MainActor
     func destroyConversationDatabase() async throws(Exception) {
         @Dependency(\.coreKit.ui) var coreUI: CoreKit.UI
-        @Dependency(\.networking) var networking: NetworkServices
 
         coreUI.addOverlay(
             alpha: 0.5,
             activityIndicator: .largeWhite
         )
 
+        defer { coreUI.removeOverlay() }
+        try await deleteAllConversationData()
+    }
+
+    /// Removes the push notification tokens of every user in the remote database.
+    ///
+    /// Token removal occurs concurrently across users.
+    ///
+    /// - Warning: This operation affects every user in the current network environment.
+    ///
+    /// - Throws: An `Exception` if any database operation fails.
+    func resetPushTokens() async throws(Exception) {
+        @Dependency(\.networking) var networking: NetworkServices
+
+        let userData: [String: Any] = try await networking.database.getValues(
+            at: NetworkPath.users.rawValue
+        )
+
+        let userIDs = Array(userData.keys)
+        let database = UncheckedSendable(networking.database)
+        try await userIDs.forEachConcurrently { @Sendable userID throws(Exception) in
+            try await database.wrappedValue.setValue(
+                NSNull(),
+                forKey: [
+                    NetworkPath.users.rawValue,
+                    userID,
+                    User.SerializableKey.pushTokens.rawValue,
+                ].joined(separator: "/")
+            )
+        }
+    }
+
+    // MARK: - Auxiliary
+
+    /// Nonisolated so that the non-Sendable database delegate is
+    /// resolved and consumed outside the main actor's region.
+    private nonisolated func deleteAllConversationData() async throws(Exception) {
+        @Dependency(\.networking) var networking: NetworkServices
+
         defer {
             networking.database.setGlobalCacheStrategy(nil)
             networking.storage.setGlobalCacheStrategy(nil)
-            coreUI.removeOverlay()
         }
 
         networking.database.setGlobalCacheStrategy(.disregardCache)
@@ -249,34 +286,6 @@ extension CoreKit.Utilities {
                 at: NetworkPath.media.rawValue,
                 includeItemsInSubdirectories: true,
                 timeout: .seconds(600)
-            )
-        }
-    }
-
-    /// Removes the push notification tokens of every user in the remote database.
-    ///
-    /// Token removal occurs concurrently across users.
-    ///
-    /// - Warning: This operation affects every user in the current network environment.
-    ///
-    /// - Throws: An `Exception` if any database operation fails.
-    func resetPushTokens() async throws(Exception) {
-        @Dependency(\.networking) var networking: NetworkServices
-
-        let userData: [String: Any] = try await networking.database.getValues(
-            at: NetworkPath.users.rawValue
-        )
-
-        let userIDs = Array(userData.keys)
-        let database = UncheckedSendable(networking.database)
-        try await userIDs.forEachConcurrently { @Sendable userID throws(Exception) in
-            try await database.wrappedValue.setValue(
-                NSNull(),
-                forKey: [
-                    NetworkPath.users.rawValue,
-                    userID,
-                    User.SerializableKey.pushTokens.rawValue,
-                ].joined(separator: "/")
             )
         }
     }

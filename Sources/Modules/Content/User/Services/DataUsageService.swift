@@ -373,8 +373,7 @@ struct DataUsageService {
             actions: [.cancelAction(title: "OK")]
         )
 
-        let fontSize: CGFloat = UIApplication.isFullyV26Compatible ? 15 : 13
-        let attributedMessageFont: UIFont = .systemFont(ofSize: fontSize)
+        let attributedMessageFont: UIFont = .systemFont(ofSize: 15)
 
         storageFullAlert.setMessageAttributes(
             .init(

@@ -100,16 +100,9 @@ struct ChatInfoPageView: View {
                             restoreOnDisappear: false, // TODO: Shouldn't be necessary.
                             sizeClass: .sheet
                         ),
-                        usesV26Attributes: !Application.isInPrevaricationMode
+                        usesGlassAttributes: !Application.isInPrevaricationMode
                     )
                     .sheet(item: sheetBinding) { sheetView(for: $0) }
-                    .if(!UIApplication.isFullyV26Compatible) { contentView in
-                        NavigationWindow(
-                            displayMode: .inline
-                        ) {
-                            contentView
-                        }
-                    }
             }
         }
         .preferredStatusBarStyle(
@@ -256,26 +249,15 @@ struct ChatInfoPageView: View {
 
     // MARK: - Change Metadata Button
 
-    @ViewBuilder
     private var changeMetadataButton: some View {
-        let text = viewModel.strings.value(for: .changeMetadataButtonText) // swiftlint:disable:next line_length
-        let font: ComponentKit.Font = UIApplication.isFullyV26Compatible ? .systemSemibold(scale: .custom(Floats.changeMetadataButtonLabelFontSize)) : .system(scale: .custom(Floats.changeMetadataButtonLabelFontSize)) // swiftlint:disable:next line_length
-        let foregroundColor = viewModel.isChangeMetadataButtonEnabled ? (UIApplication.isFullyV26Compatible ? Color.background : Colors.changeMetadataButtonForeground) : .disabled
-
-        if UIApplication.isFullyV26Compatible {
-            Components.capsuleButton(
-                text,
-                font: font,
-                usesShadow: false,
-                isInspectable: true
-            ) { viewModel.send(.changeMetadataButtonTapped) }
-        } else {
-            Components.button(
-                text,
-                font: font,
-                foregroundColor: foregroundColor
-            ) { viewModel.send(.changeMetadataButtonTapped) }
-        }
+        Components.capsuleButton(
+            viewModel.strings.value(for: .changeMetadataButtonText),
+            font: .systemSemibold(
+                scale: .custom(Floats.changeMetadataButtonLabelFontSize)
+            ),
+            usesShadow: false,
+            isInspectable: true
+        ) { viewModel.send(.changeMetadataButtonTapped) }
     }
 
     // MARK: - Chat Info Cell
@@ -317,14 +299,8 @@ struct ChatInfoPageView: View {
     // MARK: - Header Right Item
 
     private var headerRightItem: HeaderView.PeripheralButtonType {
-        if UIApplication.isFullyV26Compatible {
-            .v26DoneButton {
-                viewModel.send(.doneHeaderItemTapped)
-            }
-        } else {
-            .doneButton(foregroundColor: .navigationBarButton) {
-                viewModel.send(.doneHeaderItemTapped)
-            }
+        .checkmarkDoneButton {
+            viewModel.send(.doneHeaderItemTapped)
         }
     }
 

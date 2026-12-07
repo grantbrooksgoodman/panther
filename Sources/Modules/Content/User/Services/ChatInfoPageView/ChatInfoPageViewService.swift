@@ -75,11 +75,7 @@ final class ChatInfoPageViewService {
     // MARK: - Computed Properties
 
     private var uiSegmentBackgroundViewBackgroundColor: UIColor {
-        if Application.isInPrevaricationMode || UIApplication.isFullyV26Compatible {
-            return .init(hex: ThemeService.isDarkModeActive ? 0x313136 : 0xE2E2E6)
-        }
-
-        return .groupedContentBackground
+        .init(hex: ThemeService.isDarkModeActive ? 0x313136 : 0xE2E2E6)
     }
 
     private var uiSegmentBackgroundViews: [UIView] {

@@ -23,10 +23,6 @@ extension AppConstants.CGFloats {
         static let buttonLabelImageFrameHeight: CGFloat = 25
         static let buttonLabelImageFrameWidth: CGFloat = 40
 
-        // swiftlint:disable:next identifier_name
-        static let buttonLabelVStackBackgroundRectangleCornerRadius: CGFloat = 6
-        static let buttonLabelVStackShadowRadius: CGFloat = 2
-
         static let buttonLabelVStackFrameMinHeight: CGFloat = 80
         static let buttonLabelVStackFrameMinWidth: CGFloat = 45
 
@@ -50,7 +46,6 @@ extension AppConstants.Colors {
     enum RegionMenu {
         static let buttonLabelDarkForeground = Color(hex: 0x2A2A2C)
         static let buttonLabelLightForeground = Color.white
-        static let buttonLabelTextForeground = Color(.systemBlue)
 
         static let noResultsLabelTextForeground = Color(.secondaryLabel)
         static let selectedCellImageForeground = Color.green

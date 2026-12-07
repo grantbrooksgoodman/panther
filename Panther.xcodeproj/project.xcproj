@@ -1,0 +1,2128 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    "Debug",
+    "Release",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+      "af",
+      "ar",
+      "az",
+      "be",
+      "bg",
+      "bn",
+      "bs",
+      "ca",
+      "cs",
+      "cy",
+      "da",
+      "de",
+      "el",
+      "eo",
+      "es",
+      "et",
+      "eu",
+      "fa",
+      "fi",
+      "fr",
+      "ga",
+      "gd",
+      "gl",
+      "gu",
+      "he",
+      "hi",
+      "hr",
+      "ht",
+      "hu",
+      "hy",
+      "id",
+      "is",
+      "it",
+      "ja",
+      "ka",
+      "kk",
+      "kn",
+      "ko",
+      "ky",
+      "lt",
+      "mg",
+      "mi",
+      "mk",
+      "ml",
+      "mn",
+      "mt",
+      "nl",
+      "pa",
+      "pl",
+      "pt-BR",
+      "ro",
+      "ru",
+      "si",
+      "sk",
+      "sl",
+      "sq",
+      "sr",
+      "su",
+      "sv",
+      "sw",
+      "ta",
+      "te",
+      "tg",
+      "th",
+      "tr",
+      "tt",
+      "uk",
+      "ur",
+      "uz",
+      "vi",
+      "yi",
+      "zh-HK",
+      "zh-Hans",
+      "zh-Hant",
+    ],
+  },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/MessageKit/MessageKit",
+      "version": {
+        "version": "4.2.0",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/firebase/firebase-ios-sdk.git",
+      "version": {
+        "up-to-next-major-version": "11.4.0",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/nathantannar4/InputBarAccessoryView",
+      "version": {
+        "version": "6.3.0",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/marmelroy/PhoneNumberKit",
+      "version": {
+        "up-to-next-major-version": "4.2.12",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/grantbrooksgoodman/language-models",
+      "version": {
+        "up-to-next-major-version": "3.0.1",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/grantbrooksgoodman/networking",
+      "version": {
+        "up-to-next-major-version": "33.0.10",
+      },
+    },
+  ],
+  "files": [
+    {
+      "kind": "group",
+      "path": "Sources",
+      "children": [
+        { "path": "Application.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+        {
+          "kind": "group",
+          "path": "Bundle",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Delegates",
+              "children": [
+                { "path": "AppDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "LanguageModelLoggerDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "SceneDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Developer Mode",
+              "children": [
+                { "path": "DevModeActions.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "DevModeActions+DatabaseOptions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "DevModeActions+DangerZone.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "DevModeActions+StagingModeOptions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "DevModeActions+UIOptions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "DevModeActions+UserOptions.swift", "target-membership": [ "Hello/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Navigators",
+              "children": [
+                { "path": "ChatNavigator.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "OnboardingNavigator.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "SettingsNavigator.swift", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "UserContentNavigator.swift", "target-membership": [ "Hello/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Themes",
+              "children": [
+                { "path": "CustomColors.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                { "path": "UIThemes.swift", "target-membership": [ "Hello/compile-sources" ] },
+              ],
+            },
+            { "path": "CacheDomains.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "ExceptionCatalog.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "LocalizedStringKeys.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "LoggerDomains.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "NetworkPaths.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "PersistentStorageKeys.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "RootSheets.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "SharedEvents.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "SharedStates.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "StoredItemKeys.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "TranslatedLabelStringCollection.swift", "target-membership": [ "Hello/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Debug",
+          "children": [
+            { "path": "AppIconService.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "PLISTGenerator.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "RollbackService.swift", "target-membership": [ "Hello/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Modules",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Common",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Constants",
+                  "children": [
+                    { "path": "AppConstants+AudioFile.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "AppConstants+ChatGPTPrompt.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "AppConstants+ChatGPTService.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "CommonConstants.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "AppConstants+CommonExtensions.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Dependencies",
+                  "children": [
+                    { "path": "AppGroupDefaultsDependency.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "AVAudioApplicationDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "AVAudioSessionDependency.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "AVQueuePlayerDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "AVSpeechSynthesizerDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "CNContactStoreDependency.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "CommonServicesDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "ContactNameServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "PhoneNumberKitDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "UIPasteboardDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "UserNotificationCenterDependency.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Extensions",
+                  "children": [
+                    { "path": "Application+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "Array+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "BinaryFloatingPoint+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "Bundle+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "CoreKit+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "Persistent+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "PersistentStorageKey+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "String+CommonExtensions.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "UIViewController+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "UIStatusBarStyle+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "LanguageModelSession+CommonExtensions.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Models",
+                  "children": [
+                    { "path": "AudioFile.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "ChatGPTPrompt.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "Contact.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "ContactPair.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "ContentPickerResult.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "MediaFile.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "MediaFileExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "NumberPair.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "PhoneNumber.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "RemoteCacheStatus.swift", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "SystemInformation.swift", "target-membership": [ "Hello/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Protocols",
+                  "children": [
+                    { "path": "AttributeDetectionServiceDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Serializable",
+                  "children": [
+                    { "path": "PhoneNumber+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Services",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Sources",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Audio",
+                          "children": [
+                            { "path": "AudioService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "PlaybackService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "RecordingService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "TextToSpeechService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "TranscriptionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ChatGPT",
+                          "children": [
+                            { "path": "ChatGPTService.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatGPTService+Account.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatGPTService+Participant.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Contacts",
+                          "children": [
+                            { "path": "ContactNameService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ContactPairArchiveService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ContactService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ContentPicker",
+                          "children": [
+                            { "path": "ContentPickerService.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "CameraPickerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "DocumentPickerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "MediaPickerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "AIEnhancedTranslationService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AccountDeletionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AnalyticsService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AttributeDetectionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "BreadcrumbsCaptureService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "CommonPropertyLists.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConnectionStatusService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "DocumentExportService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ErrorReportingService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "HapticsService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "InviteService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageRecipientConsentService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageRetranslationService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MetadataService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "NetworkActivityIndicatorService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "NotificationService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PenPalsService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PermissionService.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PhoneNumberService.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PushTokenService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "RegionDetailService.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "RemoteCacheService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ReviewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UpdateService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    },
+                    { "path": "CommonServices.swift", "target-membership": [ "Hello/compile-sources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Content",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Onboarding",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Components",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "InstructionView",
+                          "children": [
+                            { "path": "InstructionView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "InstructionViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "StatusIndicatorButton.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Constants",
+                      "children": [
+                        { "path": "AppConstants+AuthCodePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+InstructionView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+PermissionPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+SelectLanguagePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+SignInPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+StatusIndicatorButton.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+VerifyNumberPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+WelcomePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Dependencies",
+                      "children": [
+                        { "path": "OnboardingServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Services",
+                      "children": [
+                        { "path": "OnboardingService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Views",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "AuthCodePageView",
+                          "children": [
+                            { "path": "AuthCodePageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "AuthCodePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "AuthCodePageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "PermissionPageView",
+                          "children": [
+                            { "path": "PermissionPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "PermissionPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "PermissionPageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "SelectLanguagePageView",
+                          "children": [
+                            { "path": "SelectLanguagePageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SelectLanguagePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SelectLanguagePageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "SignInPageView",
+                          "children": [
+                            { "path": "SignInPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SignInPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SignInPageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "VerifyNumberPageView",
+                          "children": [
+                            { "path": "VerifyNumberPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "VerifyNumberPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "VerifyNumberPageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "WelcomePageView",
+                          "children": [
+                            { "path": "WelcomePageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "WelcomePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "WelcomePageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "OnboardingContainerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Sample",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Views",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "SamplePageView",
+                          "children": [
+                            { "path": "EmptyPageView.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "EmptyReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SamplePageReducer.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SamplePageView.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SamplePageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Shared",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Components",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "GIFImageView",
+                          "children": [
+                            { "path": "GIFImageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "GIFImageView+Coordinator.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "InviteLanguagePickerView",
+                          "children": [
+                            { "path": "InviteLanguagePickerReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "InviteLanguagePickerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "RegionMenu",
+                          "children": [
+                            { "path": "RegionMenu.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "RegionMenuReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "GenericTextField.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PhoneNumberTextField.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SearchBar.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Constants",
+                      "children": [
+                        { "path": "AppConstants+GenericTextField.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+InviteLanguagePickerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+RegionMenu.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+SearchBar.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+SplashPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Dependencies",
+                      "children": [
+                        { "path": "SplashPageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Extensions",
+                      "children": [
+                        { "path": "ComponentKit+SharedContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "HeaderView+SharedContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Services",
+                      "children": [
+                        { "path": "SplashPageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Views",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "SplashPageView",
+                          "children": [
+                            { "path": "SplashPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SplashPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "User",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Components",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "ChatPageHeaderView",
+                          "children": [
+                            { "path": "ChatPageHeaderReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageHeaderView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ContentPickerView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Camera",
+                              "children": [
+                                { "path": "CameraPickerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "CameraPickerView+Coordinator.swift", "target-membership": [ "Hello/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "Photo",
+                              "children": [
+                                { "path": "PhotoPickerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "PhotoPickerView+Coordinator.swift", "target-membership": [ "Hello/compile-sources" ] },
+                              ],
+                            },
+                            { "path": "ContentPickerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ConversationCellView",
+                          "children": [
+                            { "path": "ConversationCellReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationCellView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "RecipientBar",
+                          "children": [
+                            { "path": "RecipientBar.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "RecipientBar+UITableViewDataSource.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "RecipientBar+UITableViewDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "RecipientBar+UITextFieldDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "AvatarImageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "CNContactView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatParticipantView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContactDetailView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContactPairCellView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "DataUsageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "EmptyUIView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MediaItemView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ReactionsViewController.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "RecipientBarTextField.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SystemMessageCell.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UserInfoBadgeView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Constants",
+                      "children": [
+                        { "path": "AppConstants+AvatarImageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ChangeLanguagePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ChatInfoPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ChatPageHeaderView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ChatPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ChatPageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ChatParticipantView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ContactDetailView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ContactPairCellView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ContactSelectorPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ConversationCellView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ConversationsPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+DataUsageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+FeaturePermissionPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+InviteQRCodePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+MediaItemView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+NewChatPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ReactionDetailsPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+ReactionsViewController.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+RecipientBarService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+SettingsPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+SystemMessageCell.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+UserContentContainerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+UserInfoBadgeView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Dependencies",
+                      "children": [
+                        { "path": "ChangeLanguagePageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatInfoPageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatPageStateServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatPageViewControllerFactoryDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatPageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContactSelectorPageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationCellViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationsPageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "InputBarConfigServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "InviteQRCodePageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageDeliveryServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SettingsPageViewServiceDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "StagingModeDateFormatterDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "QLThumbnailGeneratorDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Extensions",
+                      "children": [
+                        { "path": "ActivityAction+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Array+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AVSpeechSynthesizer+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AudioFile+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Color+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Contact+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContactPair+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContactService+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Conversation+PenPalsExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Conversation+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationsPageView+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Data+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Date+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "FeaturePermissionPageViewConfiguration+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "FileManager+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Image+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "InputStackView+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "InputBarSendButton+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Locale+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MediaFile+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Message+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessagesCollectionView+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageContentCell+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "NavigationBarAppearance+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "NSAttributedString+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "OutboxEntry+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PenPalsSharingData+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "RecordingService+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SessionStore+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SquareIconViewConfiguration+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UIColor+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UIFont+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UIImage+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UINavigationController+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UITheme+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UIView+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "URL+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "User+UserContentExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "Message+ChatGPTExtensions.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UITextView+UserContentExtensions.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Models",
+                      "children": [
+                        { "path": "AudioMessageTranscriptionData.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "BuildInfoButtonStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatPageStateServiceEffectID.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatParticipant.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "CNContactContainer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConnectionStatusServiceEffectID.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContentPickerContentSource.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContextMenuInteraction.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationCellViewData.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "FeaturePermissionPageViewConfiguration.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageDeliveryServiceEffectID.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageFlowLayout.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "QueriedContactPairCache.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "QueriedConversationCache.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "RecordButtonCommand.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Protocols",
+                      "children": [
+                        { "path": "ContentPicker.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Services",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "ChatInfoPageView",
+                          "children": [
+                            { "path": "ChatInfoPageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatInfoPageViewService+ChangeMetadata.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatInfoPageViewService+PenPals.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ChatPageView",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Sources",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "ContextMenu",
+                                  "children": [
+                                    {
+                                      "kind": "group",
+                                      "path": "Sources",
+                                      "children": [
+                                        { "path": "ContextMenuActionHandlerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                        { "path": "ContextMenuInteractionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                      ],
+                                    },
+                                    { "path": "ContextMenuService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                }, {
+                                  "kind": "group",
+                                  "path": "InputBar",
+                                  "children": [
+                                    {
+                                      "kind": "group",
+                                      "path": "Sources",
+                                      "children": [
+                                        { "path": "InputBarActionHandlerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                        { "path": "InputBarConfigService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                        { "path": "InputBarGestureRecognizerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                      ],
+                                    },
+                                    { "path": "InputBarService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                }, {
+                                  "kind": "group",
+                                  "path": "RecipientBar",
+                                  "children": [
+                                    {
+                                      "kind": "group",
+                                      "path": "Sources",
+                                      "children": [
+                                        { "path": "RecipientBarActionHandlerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                        { "path": "RecipientBarConfigService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                        { "path": "RecipientBarContactSelectionUIService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                        { "path": "RecipientBarLayoutService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                        { "path": "RecipientBarTableViewService.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                                      ],
+                                    },
+                                    { "path": "RecipientBarService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                },
+                                { "path": "AlternateMessageService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "AudioMessagePlaybackService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "TapGestureRecognizerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "DeliveryProgressIndicatorService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "MediaActionHandlerService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "MediaMessagePreviewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "ReadReceiptService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "RecordingUIService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "SearchInteractionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                { "path": "TypingIndicatorService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                              ],
+                            },
+                            { "path": "ChatPageViewControllerFactory.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewService+SessionStoreChange.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                        { "path": "ChangeLanguagePageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ChatPageStateService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ContactSelectorPageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationCellViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationsPageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "DataUsageService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "InviteQRCodePageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageDeliveryService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PenPalsSharingSyncService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SettingsPageViewService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UICacheInvalidationService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Third-party",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "ContextualMenu",
+                          "children": [
+                            {
+                              "kind": "group",
+                              "path": "Extensions",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Internal",
+                                  "children": [
+                                    { "path": "CALayer+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "ContextMenuInteractor+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "NSLayoutConstraint+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "UIColor+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                }, {
+                                  "kind": "group",
+                                  "path": "Public",
+                                  "children": [
+                                    { "path": "ContextMenuViewController+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "MenuElementView+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "MenuView+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "UIView+Extensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "Models",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Internal",
+                                  "children": [
+                                    { "path": "Alignment.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                }, {
+                                  "kind": "group",
+                                  "path": "Public",
+                                  "children": [
+                                    { "path": "AnimationParameters.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "ContextMenuConfiguration.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "ContextMenuStyle.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "Menu.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "MenuElement.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "Providers.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "ShadowParameters.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "Protocols",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Internal",
+                                  "children": [
+                                    { "path": "ContextMenuViewControllerDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "MenuElementViewDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "MenuViewDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                }, {
+                                  "kind": "group",
+                                  "path": "Public",
+                                  "children": [
+                                    { "path": "ContextMenuAnimatable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "ContextMenuHighlightable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "Services",
+                              "children": [
+                                { "path": "ContextMenuInteractor.swift", "target-membership": [ "Hello/compile-sources" ] },
+                              ],
+                            }, {
+                              "kind": "group",
+                              "path": "Views",
+                              "children": [
+                                {
+                                  "kind": "group",
+                                  "path": "Internal",
+                                  "children": [
+                                    { "path": "ContextMenuViewController.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                }, {
+                                  "kind": "group",
+                                  "path": "Public",
+                                  "children": [
+                                    { "path": "MenuElementView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                    { "path": "MenuView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "View Modifiers",
+                      "children": [
+                        { "path": "HighPriorityButtonStyle.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "RoundedCornersViewModifier.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Views",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "ChangeLanguagePageView",
+                          "children": [
+                            { "path": "ChangeLanguagePageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChangeLanguagePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChangeLanguagePageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ChatInfoPageView",
+                          "children": [
+                            { "path": "ChatInfoPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatInfoPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatInfoPageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ChatPageView",
+                          "children": [
+                            { "path": "ChatPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewController.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewController+AVSpeechSynthesizerDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewController+InputBarAccessoryViewDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewController+MessagesDataSource.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewController+MessagesDisplayDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewController+MessagesLayoutDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ChatPageViewController+UITextViewDelegate.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ContactSelectorPageView",
+                          "children": [
+                            { "path": "ContactSelectorPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ContactSelectorPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ContactSelectorPageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ConversationsPageView",
+                          "children": [
+                            { "path": "ConversationsPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationsPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationsPageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "FeaturePermissionPageView",
+                          "children": [
+                            { "path": "FeaturePermissionPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "FeaturePermissionPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "InviteQRCodePageView",
+                          "children": [
+                            { "path": "InviteQRCodePageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "InviteQRCodePageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "InviteQRCodePageViewStrings.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "NewChatPageView",
+                          "children": [
+                            { "path": "NewChatPageReducer.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "NewChatPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "ReactionDetailsPageView",
+                          "children": [
+                            { "path": "ReactionDetailsPageReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ReactionDetailsPageView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "SettingsPageView",
+                          "children": [
+                            { "path": "SettingsPageReducer.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SettingsPageView.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SettingsPageViewStrings.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "SettingsPageView+GroupedListItems.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "UserContentContainerView",
+                          "children": [
+                            { "path": "UserContentContainerReducer.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "UserContentContainerView.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Networking",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Sources",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Common",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Constants",
+                          "children": [
+                            { "path": "AppConstants+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Dependencies",
+                          "children": [
+                            { "path": "FirebaseMessagingDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Extensions",
+                          "children": [
+                            { "path": "Array+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "DatabaseDelegate+CommonNetworkingExtensions.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Duration+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "IntegrityService+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "NetworkServices+CommonNetworkingExtensions.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Participant+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Persistent+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "PersistentStorageKey+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Set+CommonNetworkingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Models",
+                          "children": [
+                            { "path": "BatchFailureStrategy.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Services",
+                          "children": [
+                            { "path": "SchemaMigrationService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Conversation",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Extensions",
+                          "children": [
+                            { "path": "Conversation+PenPalsSharingExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Models",
+                          "children": [
+                            { "path": "Activity.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ActivityAction.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Conversation.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationID.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationMetadata.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "MessageRecipientConsentAcknowledgementData.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Participant.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "PenPalsSharingData.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Reaction.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ReactionMetadata.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "StagedText.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "StagedUserIdentity.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "StagedUsers.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "RemotelyUpdatable",
+                          "children": [
+                            { "path": "Conversation+RemotelyUpdatable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Serializable",
+                          "children": [
+                            { "path": "Activity+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Conversation+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationID+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationMetadata+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "MessageRecipientConsentAcknowledgementData+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Participant+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "PenPalsSharingData+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Reaction+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ReactionMetadata+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Services",
+                          "children": [
+                            { "path": "ConversationService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ConversationStagingService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "StagedUserService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Integrity",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Models",
+                          "children": [
+                            { "path": "IntegrityServiceSession.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Services",
+                          "children": [
+                            { "path": "IntegrityService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Message",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Models",
+                          "children": [
+                            { "path": "AudioMessageReference.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "HostedContentType.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "LocalAudioFilePath.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "LocalMediaFilePath.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "Message.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ReadReceipt.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "RichMessageContent.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "RemotelyUpdatable",
+                          "children": [
+                            { "path": "Message+RemotelyUpdatable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Serializable",
+                          "children": [
+                            { "path": "Message+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "ReadReceipt+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Services",
+                          "children": [
+                            { "path": "AudioMessageService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "MediaMessageService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "MessageService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "User",
+                      "children": [
+                        {
+                          "kind": "group",
+                          "path": "Models",
+                          "children": [
+                            { "path": "DeviceID.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "User.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "UserDataSnapshot.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "RemotelyUpdatable",
+                          "children": [
+                            { "path": "User+RemotelyUpdatable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Serializable",
+                          "children": [
+                            { "path": "User+Serializable.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        }, {
+                          "kind": "group",
+                          "path": "Services",
+                          "children": [
+                            { "path": "UserService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                            { "path": "UserTestingService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Session",
+              "children": [
+                {
+                  "kind": "group",
+                  "path": "Entity",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Constants",
+                      "children": [
+                        { "path": "AppConstants+ConversationSessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "AppConstants+MessageSessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Extensions",
+                      "children": [
+                        { "path": "Persistent+EntitySessionExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PersistentStorageKey+EntitySessionExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "User+EntitySessionExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Models",
+                      "children": [
+                        { "path": "DataUsageCalculation.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "EntitySession.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ModerationType.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ReactionSessionServiceEffectID.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Protocols",
+                      "children": [
+                        { "path": "DeliveryProgressIndicatorProtocol.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Services",
+                      "children": [
+                        { "path": "ActivitySessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationSessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageSessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ModerationSessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ReactionSessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "UserSessionService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "State",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Constants",
+                      "children": [
+                        { "path": "AppConstants+SessionStore.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Models",
+                      "children": [
+                        { "path": "OutboxEntry.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SelfWriteRecord.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SessionStoreChange.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Services",
+                      "children": [
+                        { "path": "MessageOutboxService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "MessageOutboxService+Retry.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "PendingTranslationArchive.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SelfWriteRegistry.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SessionStore.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                }, {
+                  "kind": "group",
+                  "path": "Sync",
+                  "children": [
+                    {
+                      "kind": "group",
+                      "path": "Models",
+                      "children": [
+                        { "path": "ConversationSyncData.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SynchronizationRecord.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "SyncSession.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    }, {
+                      "kind": "group",
+                      "path": "Services",
+                      "children": [
+                        { "path": "ConversationObserverService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                        { "path": "ConversationSyncService.swift", "target-membership": [ "Hello/compile-sources" ] },
+                      ],
+                    },
+                  ],
+                },
+                { "path": "ClientSession.swift", "target-membership": [ "Hello/compile-sources" ] },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Navigation",
+          "children": [
+            { "path": "NavigationCoordinatorDependency.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "RootNavigationService.swift", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "RootNavigator.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+            { "path": "RootView.swift", "target-membership": [ "Hello/compile-sources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "Resources",
+          "children": [
+            {
+              "kind": "group",
+              "path": "Audio",
+              "children": [
+                { "path": "Reaction.caf", "target-membership": [ "Hello/resources" ] },
+                { "path": "Selection.caf", "target-membership": [ "Hello/resources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Images",
+              "children": [
+                { "path": "Animated-Logotype.gif", "target-membership": [ "Hello/resources" ] },
+                { "path": "Assets.xcassets", "target-membership": [ "Hello/resources" ] },
+                {
+                  "kind": "group",
+                  "path": "Country Flags",
+                  "children": [
+                    { "path": "ad.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ae.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "af.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ag.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ai.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "al.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "am.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ao.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "aq.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ar.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "as.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "at.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "au.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "aw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ax.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "az.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ba.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bb.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bd.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "be.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bh.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bi.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bj.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bl.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bo.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bq.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "br.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bs.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bt.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bv.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "by.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "bz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ca.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cc.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cd.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ch.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ci.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ck.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cl.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "co.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cu.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cv.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cx.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cy.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "cz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "de.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "dj.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "dk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "dm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "do.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "dz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ec.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ee.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "eg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "eh.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "er.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "es.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "et.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "fi.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "fj.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "fk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "fm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "fo.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "fr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ga.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gb-eng.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gb-nir.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gb-sct.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gb-wls.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gb.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gd.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ge.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gh.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gi.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gl.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gp.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gq.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gs.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gt.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gu.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "gy.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "hk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "hm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "hn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "hr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ht.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "hu.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "id.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ie.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "il.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "im.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "in.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "io.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "iq.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ir.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "is.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "it.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "je.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "jm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "jo.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "jp.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ke.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "kg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "kh.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ki.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "km.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "kn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "kp.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "kr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "kw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ky.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "kz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "la.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "lb.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "lc.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "li.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "lk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "lr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ls.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "lt.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "lu.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "lv.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ly.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ma.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mc.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "md.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "me.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mh.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ml.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mo.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mp.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mq.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ms.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mt.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mu.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mv.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mx.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "my.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "mz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "na.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "nc.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ne.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "nf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ng.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ni.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "nl.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "no.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "np.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "nr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "nu.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "nz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "om.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pa.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pe.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ph.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pl.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ps.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pt.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "pw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "py.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "qa.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "re.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ro.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "rs.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ru.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "rw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sa.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sb.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sc.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sd.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "se.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sh.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "si.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sj.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sl.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "so.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ss.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "st.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sv.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sx.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sy.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "sz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tc.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "td.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "th.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tj.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tl.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "to.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tr.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tt.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tv.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tw.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "tz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ua.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ug.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "um.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "us.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "uy.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "uz.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "va.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "vc.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ve.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "vg.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "vi.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "vn.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "vu.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "wf.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ws.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "xk.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "ye.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "yt.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "za.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "zm.png", "target-membership": [ "Hello/resources" ] },
+                    { "path": "zw.png", "target-membership": [ "Hello/resources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Other",
+              "children": [
+                {
+                  "kind": "variant-group",
+                  "name": "Localizable.strings",
+                  "target-membership": [
+                    "Hello/resources",
+                  ],
+                  "children": [
+                    {
+                      "path": "en.lproj/Localizable.strings",
+                    }, {
+                      "path": "af.lproj/Localizable.strings",
+                    }, {
+                      "path": "sq.lproj/Localizable.strings",
+                    }, {
+                      "path": "ar.lproj/Localizable.strings",
+                    }, {
+                      "path": "hy.lproj/Localizable.strings",
+                    }, {
+                      "path": "az.lproj/Localizable.strings",
+                    }, {
+                      "path": "bn.lproj/Localizable.strings",
+                    }, {
+                      "path": "eu.lproj/Localizable.strings",
+                    }, {
+                      "path": "be.lproj/Localizable.strings",
+                    }, {
+                      "path": "bs.lproj/Localizable.strings",
+                    }, {
+                      "path": "bg.lproj/Localizable.strings",
+                    }, {
+                      "path": "ca.lproj/Localizable.strings",
+                    }, {
+                      "path": "zh-HK.lproj/Localizable.strings",
+                    }, {
+                      "path": "zh-Hans.lproj/Localizable.strings",
+                    }, {
+                      "path": "zh-Hant.lproj/Localizable.strings",
+                    }, {
+                      "path": "hr.lproj/Localizable.strings",
+                    }, {
+                      "path": "cs.lproj/Localizable.strings",
+                    }, {
+                      "path": "da.lproj/Localizable.strings",
+                    }, {
+                      "path": "nl.lproj/Localizable.strings",
+                    }, {
+                      "path": "eo.lproj/Localizable.strings",
+                    }, {
+                      "path": "et.lproj/Localizable.strings",
+                    }, {
+                      "path": "fi.lproj/Localizable.strings",
+                    }, {
+                      "path": "fr.lproj/Localizable.strings",
+                    }, {
+                      "path": "gl.lproj/Localizable.strings",
+                    }, {
+                      "path": "ka.lproj/Localizable.strings",
+                    }, {
+                      "path": "de.lproj/Localizable.strings",
+                    }, {
+                      "path": "el.lproj/Localizable.strings",
+                    }, {
+                      "path": "gu.lproj/Localizable.strings",
+                    }, {
+                      "path": "ht.lproj/Localizable.strings",
+                    }, {
+                      "path": "he.lproj/Localizable.strings",
+                    }, {
+                      "path": "hi.lproj/Localizable.strings",
+                    }, {
+                      "path": "hu.lproj/Localizable.strings",
+                    }, {
+                      "path": "is.lproj/Localizable.strings",
+                    }, {
+                      "path": "id.lproj/Localizable.strings",
+                    }, {
+                      "path": "ga.lproj/Localizable.strings",
+                    }, {
+                      "path": "it.lproj/Localizable.strings",
+                    }, {
+                      "path": "ja.lproj/Localizable.strings",
+                    }, {
+                      "path": "kn.lproj/Localizable.strings",
+                    }, {
+                      "path": "kk.lproj/Localizable.strings",
+                    }, {
+                      "path": "ko.lproj/Localizable.strings",
+                    }, {
+                      "path": "ky.lproj/Localizable.strings",
+                    }, {
+                      "path": "lt.lproj/Localizable.strings",
+                    }, {
+                      "path": "ml.lproj/Localizable.strings",
+                    }, {
+                      "path": "mk.lproj/Localizable.strings",
+                    }, {
+                      "path": "mg.lproj/Localizable.strings",
+                    }, {
+                      "path": "mt.lproj/Localizable.strings",
+                    }, {
+                      "path": "mi.lproj/Localizable.strings",
+                    }, {
+                      "path": "mn.lproj/Localizable.strings",
+                    }, {
+                      "path": "fa.lproj/Localizable.strings",
+                    }, {
+                      "path": "pl.lproj/Localizable.strings",
+                    }, {
+                      "path": "pt-BR.lproj/Localizable.strings",
+                    }, {
+                      "path": "pa.lproj/Localizable.strings",
+                    }, {
+                      "path": "ro.lproj/Localizable.strings",
+                    }, {
+                      "path": "ru.lproj/Localizable.strings",
+                    }, {
+                      "path": "gd.lproj/Localizable.strings",
+                    }, {
+                      "path": "sr.lproj/Localizable.strings",
+                    }, {
+                      "path": "sk.lproj/Localizable.strings",
+                    }, {
+                      "path": "si.lproj/Localizable.strings",
+                    }, {
+                      "path": "sl.lproj/Localizable.strings",
+                    }, {
+                      "path": "es.lproj/Localizable.strings",
+                    }, {
+                      "path": "su.lproj/Localizable.strings",
+                    }, {
+                      "path": "sw.lproj/Localizable.strings",
+                    }, {
+                      "path": "sv.lproj/Localizable.strings",
+                    }, {
+                      "path": "tg.lproj/Localizable.strings",
+                    }, {
+                      "path": "ta.lproj/Localizable.strings",
+                    }, {
+                      "path": "tt.lproj/Localizable.strings",
+                    }, {
+                      "path": "te.lproj/Localizable.strings",
+                    }, {
+                      "path": "th.lproj/Localizable.strings",
+                    }, {
+                      "path": "tr.lproj/Localizable.strings",
+                    }, {
+                      "path": "uk.lproj/Localizable.strings",
+                    }, {
+                      "path": "ur.lproj/Localizable.strings",
+                    }, {
+                      "path": "uz.lproj/Localizable.strings",
+                    }, {
+                      "path": "vi.lproj/Localizable.strings",
+                    }, {
+                      "path": "cy.lproj/Localizable.strings",
+                    }, {
+                      "path": "yi.lproj/Localizable.strings",
+                    },
+                  ],
+                },
+                { "path": "Panther.entitlements" },
+                {
+                  "kind": "group",
+                  "path": "San Francisco Font",
+                  "children": [
+                    { "path": "San Francisco (Bold Italic).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Bold).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Heavy Italic).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Heavy).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Light Italic).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Light).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Medium Italic).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Medium).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Regular Italic).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Regular).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Semibold Italic).otf", "target-membership": [ "Hello/resources" ] },
+                    { "path": "San Francisco (Semibold).otf", "target-membership": [ "Hello/resources" ] },
+                  ],
+                },
+              ],
+            }, {
+              "kind": "group",
+              "path": "Property Lists",
+              "children": [
+                { "path": "CallingCodes.plist", "encoding": "utf8", "target-membership": [ "Hello/resources" ] },
+                { "path": "GoogleService-Info.plist", "target-membership": [ "Hello/resources" ] },
+                { "path": "Info.plist" },
+                { "path": "LocalizedStrings.plist", "target-membership": [ "Hello/resources" ] },
+                { "path": "LookupTables.plist", "encoding": "utf8", "target-membership": [ "Hello/resources" ] },
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "path": "NotificationExtension",
+      "children": [
+        { "path": "Info.plist" },
+        { "path": "NotificationExtension.entitlements" },
+        { "path": "NotificationExtension.swift", "target-membership": [ "NotificationExtension/compile-sources" ] },
+        {
+          "path": "NotificationExtensionConstants.swift",
+          "target-membership": [
+            "Hello/compile-sources",
+            "NotificationExtension/compile-sources",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/Hello.app", "id": "A2DF2C5128199B660089DEA1", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/NotificationExtension.appex", "id": "B9F5608E2B69A465009ABDD5", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Hello/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+      ],
+    },
+  ],
+  "targets": [
+    {
+      "name": "Hello",
+      "id": "A2DF2C5028199B660089DEA1",
+      "product": "Products/Hello.app",
+      "product-type": "application",
+      "dependencies": [
+        "NotificationExtension",
+      ],
+      "build-phases": [
+        {
+          "kind": "script",
+          "name": "Run SwiftFormat",
+          "log-environment-variables": true,
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": [
+            "SWIFTFORMAT_VERSION=\"0.61.1\"",
+            "SWIFTFORMAT=\"${SRCROOT}/.build-tools/swiftformat\"",
+            "",
+            "if [ ! -f \"$SWIFTFORMAT\" ]; then",
+            "    mkdir -p \"${SRCROOT}/.build-tools\"",
+            "    curl -sL \"https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip\" -o \"${SRCROOT}/.build-tools/swiftformat.zip\"",
+            "    unzip -oq \"${SRCROOT}/.build-tools/swiftformat.zip\" swiftformat -d \"${SRCROOT}/.build-tools/\"",
+            "    chmod +x \"$SWIFTFORMAT\"",
+            "    rm -f \"${SRCROOT}/.build-tools/swiftformat.zip\"",
+            "fi",
+            "",
+            "\"$SWIFTFORMAT\" --config \"${SRCROOT}/.swiftformat\" \"${SRCROOT}/Sources\"",
+            "",
+          ],
+        },
+        "compile-sources",
+        {
+          "kind": "script",
+          "name": "Run SwiftLint",
+          "log-environment-variables": true,
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": [
+            "SWIFTLINT_VERSION=\"0.63.2\"",
+            "SWIFTLINT=\"${SRCROOT}/.build-tools/swiftlint\"",
+            "",
+            "if [ ! -f \"$SWIFTLINT\" ]; then",
+            "    mkdir -p \"${SRCROOT}/.build-tools\"",
+            "    curl -sL \"https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/portable_swiftlint.zip\" -o \"${SRCROOT}/.build-tools/swiftlint.zip\"",
+            "    unzip -oq \"${SRCROOT}/.build-tools/swiftlint.zip\" swiftlint -d \"${SRCROOT}/.build-tools/\"",
+            "    chmod +x \"$SWIFTLINT\"",
+            "    rm -f \"${SRCROOT}/.build-tools/swiftlint.zip\"",
+            "fi",
+            "",
+            "\"$SWIFTLINT\" --config \"${SRCROOT}/.swiftlint.yml\" \"${SRCROOT}/Sources\"",
+            "",
+          ],
+        },
+        "frameworks",
+        "resources",
+        {
+          "kind": "script",
+          "name": "Stamp Build Date",
+          "log-environment-variables": true,
+          "output-paths": [
+            "$(SRCROOT)/$(INFOPLIST_FILE)",
+          ],
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": [
+            "#!/bin/bash",
+            "",
+            "set -e",
+            "PLIST=\"$INFOPLIST_FILE\"",
+            "",
+            "# Increment build number",
+            "BUILD_NUMBER=$(/usr/libexec/PlistBuddy -c \"Print :CFBundleVersion\" \"$PLIST\")",
+            "BUILD_NUMBER=$((BUILD_NUMBER + 1))",
+            "",
+            "# Current build timestamp",
+            "BUILD_DATE=$(date +%s)",
+            "",
+            "# Update CFBuildDate and CFBundleVersion",
+            "/usr/libexec/PlistBuddy -c \"Set :CFBuildDate $BUILD_DATE\" \"$PLIST\"",
+            "/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD_NUMBER\" \"$PLIST\"",
+            "",
+            "# Conditionally set CFFirstCompileDate",
+            "PLACEHOLDER_FIRST_COMPILE_DATE=\"1183100400\"",
+            "CURRENT_FIRST_COMPILE_DATE=$(/usr/libexec/PlistBuddy -c \"Print :CFFirstCompileDate\" \"$PLIST\" 2>/dev/null || echo \"\")",
+            "",
+            "if [[ \"$CURRENT_FIRST_COMPILE_DATE\" == \"$PLACEHOLDER_FIRST_COMPILE_DATE\" ]]; then",
+            "  /usr/libexec/PlistBuddy -c \"Set :CFFirstCompileDate $BUILD_DATE\" \"$PLIST\"",
+            "fi",
+            "",
+          ],
+        }, {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
+      ],
+      "package-product-members": [
+        {
+          "package": "InputBarAccessoryView",
+          "product-name": "InputBarAccessoryView",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "MessageKit",
+          "product-name": "MessageKit",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "PhoneNumberKit",
+          "product-name": "PhoneNumberKit",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "firebase-ios-sdk",
+          "product-name": "FirebaseAnalytics",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "firebase-ios-sdk",
+          "product-name": "FirebaseMessaging",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "language-models",
+          "product-name": "LanguageModels",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "networking",
+          "product-name": "Networking",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "Application Icon",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS": "YES",
+        "CODE_SIGN_ENTITLEMENTS": "Sources/Resources/Other/Panther.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "0",
+        "DEVELOPMENT_TEAM": "7R4R2FSWH9",
+        "ENABLE_PREVIEWS": "YES",
+        "INFOPLIST_FILE": "Sources/Resources/Property Lists/Info.plist",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "MARKETING_VERSION": "0.0.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "us.neotechnica.jaguar",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SWIFT_COMPILATION_MODE[config=Debug]": "singlefile",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1",
+      },
+    }, {
+      "name": "NotificationExtension",
+      "id": "B9F5608D2B69A465009ABDD5",
+      "product": "Products/NotificationExtension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
+        "CLANG_CXX_LANGUAGE_STANDARD": "gnu++20",
+        "CODE_SIGN_ENTITLEMENTS": "NotificationExtension/NotificationExtension.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "7R4R2FSWH9",
+        "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
+        "GCC_C_LANGUAGE_STANDARD": "gnu17",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "NotificationExtension/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "NotificationExtension",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "us.neotechnica.jaguar.NotificationExtension",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SKIP_INSTALL": "YES",
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    },
+  ],
+  "build-settings": {
+    "ALWAYS_SEARCH_USER_PATHS": "NO",
+    "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
+    "CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED": "YES",
+    "CLANG_ANALYZER_NONNULL": "YES",
+    "CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION": "YES_AGGRESSIVE",
+    "CLANG_CXX_LANGUAGE_STANDARD": "gnu++14",
+    "CLANG_CXX_LIBRARY": "libc++",
+    "CLANG_ENABLE_MODULES": "YES",
+    "CLANG_ENABLE_OBJC_ARC": "YES",
+    "CLANG_ENABLE_OBJC_WEAK": "YES",
+    "CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING": "YES",
+    "CLANG_WARN_BOOL_CONVERSION": "YES",
+    "CLANG_WARN_COMMA": "YES",
+    "CLANG_WARN_CONSTANT_CONVERSION": "YES",
+    "CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS": "YES",
+    "CLANG_WARN_DIRECT_OBJC_ISA_USAGE": "YES_ERROR",
+    "CLANG_WARN_DOCUMENTATION_COMMENTS": "YES",
+    "CLANG_WARN_EMPTY_BODY": "YES",
+    "CLANG_WARN_ENUM_CONVERSION": "YES",
+    "CLANG_WARN_INFINITE_RECURSION": "YES",
+    "CLANG_WARN_INT_CONVERSION": "YES",
+    "CLANG_WARN_NON_LITERAL_NULL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF": "YES",
+    "CLANG_WARN_OBJC_LITERAL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_ROOT_CLASS": "YES_ERROR",
+    "CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER": "YES",
+    "CLANG_WARN_RANGE_LOOP_ANALYSIS": "YES",
+    "CLANG_WARN_STRICT_PROTOTYPES": "YES",
+    "CLANG_WARN_SUSPICIOUS_MOVE": "YES",
+    "CLANG_WARN_UNGUARDED_AVAILABILITY": "YES_AGGRESSIVE",
+    "CLANG_WARN_UNREACHABLE_CODE": "YES",
+    "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+    "COPY_PHASE_STRIP": "NO",
+    "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
+    "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
+    "ENABLE_NS_ASSERTIONS[config=Release]": "NO",
+    "ENABLE_STRICT_OBJC_MSGSEND": "YES",
+    "ENABLE_TESTABILITY[config=Debug]": "YES",
+    "GCC_C_LANGUAGE_STANDARD": "gnu11",
+    "GCC_DYNAMIC_NO_PIC[config=Debug]": "NO",
+    "GCC_NO_COMMON_BLOCKS": "YES",
+    "GCC_OPTIMIZATION_LEVEL[config=Debug]": "0",
+    "GCC_PREPROCESSOR_DEFINITIONS[config=Debug]": [
+      "DEBUG=1",
+      "$(inherited)",
+    ],
+    "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+    "GCC_WARN_ABOUT_RETURN_TYPE": "YES_ERROR",
+    "GCC_WARN_UNDECLARED_SELECTOR": "YES",
+    "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
+    "GCC_WARN_UNUSED_FUNCTION": "YES",
+    "GCC_WARN_UNUSED_VARIABLE": "YES",
+    "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+    "MTL_ENABLE_DEBUG_INFO[config=Debug]": "INCLUDE_SOURCE",
+    "MTL_ENABLE_DEBUG_INFO[config=Release]": "NO",
+    "MTL_FAST_MATH": "YES",
+    "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
+    "SDKROOT": "iphoneos",
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
+    "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
+    "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
+    "SWIFT_OPTIMIZATION_LEVEL[config=Release]": "-O",
+    "SWIFT_STRICT_CONCURRENCY": "complete",
+    "SWIFT_UPCOMING_FEATURE_DISABLE_OUTWARD_ACTOR_ISOLATION": "YES",
+    "SWIFT_UPCOMING_FEATURE_GLOBAL_ACTOR_ISOLATED_TYPES_USABILITY": "YES",
+    "SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY": "YES",
+    "SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES": "YES",
+    "SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION": "YES",
+    "VALIDATE_PRODUCT[config=Release]": "YES",
+  },
+  "last-upgrade": "15.2",
+  "last-swift-update": "26.4",
+}

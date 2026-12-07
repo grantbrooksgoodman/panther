@@ -6,7 +6,7 @@
 //  Copyright © 2013-2024 NEOTechnica Corporation. All rights reserved.
 //
 
-// swiftlint:disable file_length type_body_length
+// swiftlint:disable type_body_length
 
 /* Native */
 import Foundation
@@ -17,9 +17,11 @@ import AppSubsystem
 
 /// The service that builds and lays out the recipient bar's subviews.
 ///
-/// ``RecipientBarLayoutService`` creates and positions the recipient bar's subviews – the "To"
-/// label, text field, select-contact button, contact suggestions table, and borders – and
-/// provides access to them. It also removes the bar and toggles its user interaction.
+/// ``RecipientBarLayoutService`` creates and positions the
+/// recipient bar's subviews – the "To" label, text field,
+/// select-contact button, contact suggestions table, and glass
+/// effect view – and provides access to them. It also removes
+/// the bar and toggles its user interaction.
 @MainActor
 final class RecipientBarLayoutService {
     // MARK: - Constants Accessors
@@ -93,8 +95,8 @@ final class RecipientBarLayoutService {
 
     /// Builds and lays out the recipient bar's subviews, creating any that are not yet installed.
     func layoutSubviews() {
-        configureBackgroundColor()
-        configureBorders()
+        recipientBarView?.backgroundColor = .clear
+        configureGlassEffectView()
 
         configureSelectContactButton()
 
@@ -102,13 +104,12 @@ final class RecipientBarLayoutService {
         configureToLabel()
         configureTextField()
 
-        guard UIApplication.isFullyV26Compatible else { return }
         recipientBarView?.center.x = viewController.view.center.x
 
         guard !hasLaidOutSubviewsOnce else { return }
         hasLaidOutSubviewsOnce = true
 
-        recipientBarView?.frame.origin.y += Floats.v26YOriginIncrement
+        recipientBarView?.frame.origin.y += Floats.yOriginIncrement
     }
 
     // MARK: - Remove from Superview
@@ -155,72 +156,19 @@ final class RecipientBarLayoutService {
 
     // MARK: - UI Configuration
 
-    /// Applies the recipient bar's top and bottom borders for the current theme.
-    ///
-    /// When the app runs with full iOS 26 compatibility, a glass effect is applied in place of
-    /// the borders.
-    func configureBorders() {
-        func satisfiesConstraints(_ layer: CALayer) -> Bool {
-            guard layer.backgroundColor == UIColor(Colors.darkBorder).cgColor || layer.backgroundColor == UIColor(Colors.lightBorder).cgColor,
-                  layer.frame.height == Floats.borderHeight else { return false }
-            return true
-        }
-
-        guard let recipientBarView,
-              !configureGlassEffectView() else { return }
-
-        var borderColor = UIColor(ThemeService.isDarkModeActive ? Colors.darkBorder : Colors.lightBorder).cgColor
-        if !ThemeService.isAppDefaultThemeApplied {
-            borderColor = UIColor(Colors.darkBorder).cgColor
-        }
-
-        recipientBarView.layer.sublayers?.removeAll(where: { satisfiesConstraints($0) })
-
-        let bottomBorder = CALayer()
-        let topBorder = CALayer()
-
-        bottomBorder.frame = .init(
-            origin: .init(x: 0, y: recipientBarView.frame.size.height - Floats.borderHeight),
-            size: .init(width: recipientBarView.frame.size.width, height: Floats.borderHeight)
-        )
-        bottomBorder.backgroundColor = borderColor
-
-        topBorder.frame = .init(
-            origin: .zero,
-            size: .init(width: recipientBarView.frame.size.width, height: Floats.borderHeight)
-        )
-        topBorder.backgroundColor = borderColor
-
-        recipientBarView.layer.addSublayer(bottomBorder)
-        recipientBarView.layer.addSublayer(topBorder)
-    }
-
-    private func configureBackgroundColor() {
-        guard !UIApplication.isFullyV26Compatible else {
-            recipientBarView?.backgroundColor = .clear
-            return
-        }
-
-        let darkBackground: UIColor = ThemeService.isAppDefaultThemeApplied ? .groupedContentBackground : .background
-        let lightBackground = UIColor(Colors.lightBackground).withAlphaComponent(Floats.lightBackgroundColorAlphaComponent)
-        recipientBarView?.backgroundColor = ThemeService.isDarkModeActive ? darkBackground : lightBackground
-    }
-
-    /// - Returns: `true` if the glass effect view was configured.
-    private func configureGlassEffectView() -> Bool {
-        guard UIApplication.isFullyV26Compatible,
-              let recipientBarView else { return false }
+    /// Installs the recipient bar's glass effect view, or matches
+    /// its height to the recipient bar if it is already installed.
+    func configureGlassEffectView() {
+        guard let recipientBarView else { return }
 
         let preExistingViews = recipientBarView.subviews(for: Strings.glassEffectViewSemanticTag)
         guard preExistingViews.isEmpty else {
-            preExistingViews.forEach { $0.frame.size.height = recipientBarView.frame.size.height }
-            return true
+            return preExistingViews.forEach { $0.frame.size.height = recipientBarView.frame.size.height }
         }
 
-        guard let glassEffectView = buildGlassEffectView() else { return false }
+        guard let glassEffectView = buildGlassEffectView() else { return }
         glassEffectView.tag = coreUI.semTag(for: Strings.glassEffectViewSemanticTag)
         recipientBarView.addSubview(glassEffectView)
-        return true
     }
 
     private func configureSelectContactButton() {
@@ -235,8 +183,6 @@ final class RecipientBarLayoutService {
 
         selectContactButton.tag = coreUI.semTag(for: Strings.selectContactButtonSemanticTag)
         recipientBarView.addSubview(selectContactButton)
-
-        guard UIApplication.isFullyV26Compatible else { return }
         correctTextFieldWidth()
     }
 
@@ -267,9 +213,7 @@ final class RecipientBarLayoutService {
     // MARK: - View Builders
 
     private func buildGlassEffectView() -> UIVisualEffectView? {
-        #if compiler(>=6.2)
-        guard #available(iOS 26, *),
-              let recipientBarView else { return nil }
+        guard let recipientBarView else { return nil }
 
         let glassEffect = UIGlassEffect()
         glassEffect.isInteractive = true
@@ -289,17 +233,12 @@ final class RecipientBarLayoutService {
         glassEffectView.layer.cornerRadius = Floats.glassEffectViewCornerRadius
 
         return glassEffectView
-        #else
-        return nil
-        #endif
     }
 
     private func buildSelectContactButton() -> UIButton? {
         guard let actionHandlerService = service?.actionHandler else { return nil }
 
-        let selectContactButton: UIButton = .init(
-            type: UIApplication.isFullyV26Compatible ? .custom : .contactAdd
-        )
+        let selectContactButton: UIButton = .init(type: .custom)
 
         selectContactButton.imageView?.contentMode = .scaleAspectFit
         selectContactButton.tintColor = .accent
@@ -350,7 +289,7 @@ final class RecipientBarLayoutService {
                 origin: .zero,
                 size: .init(
                     width: screenWidth - Floats.textFieldWidthDecrement,
-                    height: UIApplication.isFullyV26Compatible ? Floats.v26TextFieldFrameHeight : Floats.frameHeight
+                    height: Floats.textFieldFrameHeight
                 )
             )
         )
@@ -427,30 +366,28 @@ final class RecipientBarLayoutService {
                 .init(systemName: Strings.prevaricationModeSelectContactButtonImageSystemName),
                 for: .normal
             )
-        } else if UIApplication.isFullyV26Compatible {
-            if ThemeService.isDarkModeActive {
-                selectContactButton.setImage(
-                    .init(resource: .plusDark),
-                    for: .normal
-                )
+        } else if ThemeService.isDarkModeActive {
+            selectContactButton.setImage(
+                .init(resource: .plusDark),
+                for: .normal
+            )
 
-                selectContactButton.setImage(
-                    .init(resource: .plusDarkHighlighted),
-                    for: .highlighted
-                )
-            } else {
-                selectContactButton.setImage(
-                    .init(resource: .plusLight),
-                    for: .normal
-                )
+            selectContactButton.setImage(
+                .init(resource: .plusDarkHighlighted),
+                for: .highlighted
+            )
+        } else {
+            selectContactButton.setImage(
+                .init(resource: .plusLight),
+                for: .normal
+            )
 
-                selectContactButton.setImage(
-                    .init(resource: .plusLightHighlighted),
-                    for: .highlighted
-                )
-            }
+            selectContactButton.setImage(
+                .init(resource: .plusLightHighlighted),
+                for: .highlighted
+            )
         }
     }
 }
 
-// swiftlint:enable file_length type_body_length
+// swiftlint:enable type_body_length

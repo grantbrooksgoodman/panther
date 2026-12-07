@@ -42,6 +42,7 @@ final class TypingIndicatorService: @unchecked Sendable {
     // MARK: - Dependencies
 
     @Dependency(\.chatPageViewService) private var chatPageViewService: ChatPageViewService
+    @Dependency(\.networking.database) private var database: DatabaseDelegate
     @Dependency(\.clientSession.entity) private var entitySession: EntitySession
     @Dependency(\.messageDeliveryService) private var messageDeliveryService: MessageDeliveryService
 
@@ -247,7 +248,6 @@ final class TypingIndicatorService: @unchecked Sendable {
     private func updateIsTypingForCurrentUser(
         _ isTyping: Bool
     ) async throws(Exception) {
-        @Dependency(\.networking.database) var database: DatabaseDelegate
         guard let conversation = entitySession.conversation.currentConversation,
               conversation.participants.count == Int(Floats.participantCountThreshold) else { return }
 

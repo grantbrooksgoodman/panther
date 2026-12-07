@@ -213,7 +213,7 @@ struct AuthCodePageReducer: Reducer {
             coreUI.addOverlay(alpha: 0.5, activityIndicator: .largeWhite)
 
             let verificationCode = state.verificationCode
-            return .task { @MainActor in
+            return .task {
                 @Dependency(\.networking.auth) var auth: any AuthDelegate
                 @Dependency(\.onboardingService) var onboardingService: OnboardingService
                 do throws(Exception) {

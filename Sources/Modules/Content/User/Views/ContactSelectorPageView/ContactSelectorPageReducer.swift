@@ -296,7 +296,6 @@ struct ContactSelectorPageReducer: Reducer {
 
         case .viewDisappeared:
             guard Application.isInPrevaricationMode,
-                  UIApplication.isFullyV26Compatible,
                   state.entryPoint == .newChatPageView else { return .none }
 
             NavigationBar.setAppearance(.newChatPageView)

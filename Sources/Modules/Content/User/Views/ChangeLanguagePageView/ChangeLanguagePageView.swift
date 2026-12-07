@@ -62,7 +62,7 @@ struct ChangeLanguagePageView: View {
                         Components.capsuleButton(
                             viewModel.strings.value(for: .confirmButtonText),
                             font: .systemSemibold,
-                            isInspectable: UIApplication.isFullyV26Compatible
+                            isInspectable: true
                         ) {
                             viewModel.send(.confirmButtonTapped)
                         }
@@ -74,9 +74,9 @@ struct ChangeLanguagePageView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.groupedContentBackground)
-                .if(UIApplication.isFullyV26Compatible) {
-                    $0.navigationTitle(viewModel.strings.value(for: .navigationTitle))
-                }
+                .navigationTitle(
+                    viewModel.strings.value(for: .navigationTitle)
+                )
             }
         }
         .onFirstAppear {

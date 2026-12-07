@@ -201,7 +201,6 @@ struct RegionMenuReducer: Reducer {
                 proxy.scrollTo(selectedRegionTitle, anchor: .top)
             }
 
-            guard UIApplication.isFullyV26Compatible else { return .none }
             showCurrentSelection()
 
         case let .searchQueryChanged(searchQuery):

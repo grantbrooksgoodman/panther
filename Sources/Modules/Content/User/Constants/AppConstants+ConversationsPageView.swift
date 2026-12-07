@@ -66,18 +66,14 @@ extension AppConstants.Strings {
         static let createRandomMessagesToolbarButtonImageSystemName = "sparkles.2"
         static let deleteConversationsToolbarButtonImageSystemName = "trash"
 
+        static let settingsToolbarButtonImageSystemName = "gearshape"
         static let storageFullToolbarButtonImageSystemName = "exclamationmark.triangle"
 
         /* MARK: Computed Properties */
 
         @MainActor
         static var composeToolbarButtonImageSystemName: String {
-            Application.isInPrevaricationMode ? "plus\(UIApplication.isFullyV26Compatible ? "" : ".circle.fill")" : "square.and.pencil"
-        }
-
-        @MainActor
-        static var settingsToolbarButtonImageSystemName: String {
-            Application.isInPrevaricationMode ? "gearshape\(UIApplication.isFullyV26Compatible ? "" : ".circle.fill")" : "gearshape"
+            Application.isInPrevaricationMode ? "plus" : "square.and.pencil"
         } // swiftlint:enable identifier_name
     }
 }

@@ -32,16 +32,16 @@ extension Application {
 
     // MARK: - Properties
 
-    /// A Boolean value that indicates whether the app should use the legacy chat page interface.
+    /// A Boolean value that indicates whether the app should use
+    /// the legacy chat page interface.
     ///
-    /// This property is always `true` when the app does not run with full iOS 26 compatibility.
-    /// Otherwise, it mirrors ``Application/isInPrevaricationMode``, additionally returning `true`
-    /// when the current user is signed in with a designated test account on a general-release
-    /// build in the production environment.
+    /// This property mirrors ``Application/isInPrevaricationMode``,
+    /// additionally returning `true` when the current user is signed
+    /// in with a designated test account on a general-release build
+    /// in the production environment.
     static var usesLegacyChatPageInterface: Bool {
         @Dependency(\.build.milestone) var buildMilestone: Build.Milestone
         @Dependency(\.clientSession.entity.user.currentUser) var currentUser: User?
-        guard UIApplication.isFullyV26Compatible else { return true }
         guard let currentUser else { return Application.isInPrevaricationMode }
 
         if [

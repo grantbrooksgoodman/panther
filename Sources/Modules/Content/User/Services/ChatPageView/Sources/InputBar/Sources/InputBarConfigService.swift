@@ -76,7 +76,7 @@ struct InputBarConfigService {
     ) -> UIImage? {
         if !Application.usesLegacyChatPageInterface {
             return .init(
-                systemName: Strings.v26AttachMediaButtonImageSystemName,
+                systemName: Strings.attachMediaButtonImageSystemName,
                 withConfiguration: UIImage.SymbolConfiguration(weight: .medium)
             )?.withRenderingMode(.alwaysTemplate)
         }

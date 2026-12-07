@@ -20,17 +20,7 @@ extension AppConstants.CGFloats {
         static let avatarImageViewTrailingPadding: CGFloat = 2
         static let chevronImageFrameMaxHeight: CGFloat = 15
         static let chevronImageFrameMaxWidth: CGFloat = 15
-        static let cornerRadius: CGFloat = 8
         static let glassEffectPadding: CGFloat = 4
-    }
-}
-
-// MARK: - Color
-
-extension AppConstants.Colors {
-    enum ContactDetailView {
-        static let darkBackground = Color(hex: 0x2A2A2C)
-        static let lightBackground = Color.white
     }
 }
 

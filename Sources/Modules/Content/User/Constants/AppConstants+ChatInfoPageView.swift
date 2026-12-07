@@ -72,11 +72,6 @@ extension AppConstants.Colors {
         static var addContactButtonSymbolForeground: Color {
             .init(uiColor: .accentOrSystemBlue)
         }
-
-        @MainActor
-        static var changeMetadataButtonForeground: Color {
-            .init(uiColor: .accentOrSystemBlue)
-        }
     }
 }
 

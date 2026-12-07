@@ -90,15 +90,13 @@ struct ChatPageViewControllerFactory {
         viewController.messagesCollectionView.verticalScrollIndicatorInsets.top = Floats.frameHeight
 
         let recipientBar = RecipientBar(service: service)
-        if UIApplication.isFullyV26Compatible {
-            recipientBar.frame = .init(
-                origin: .zero,
-                size: .init(
-                    width: viewController.view.frame.width - Floats.v26FrameWidthDecrement,
-                    height: Floats.frameHeight
-                )
+        recipientBar.frame = .init(
+            origin: .zero,
+            size: .init(
+                width: viewController.view.frame.width - Floats.frameWidthDecrement,
+                height: Floats.frameHeight
             )
-        }
+        )
 
         recipientBar.tag = coreUI.semTag(for: Strings.recipientBarSemanticTag)
         viewController.view.addSubview(recipientBar)
@@ -316,16 +314,16 @@ struct ChatPageViewControllerFactory {
         inputBar.addSubview(consentButton)
 
         if !Application.usesLegacyChatPageInterface {
-            configureV26InputBarAppearance(inputBar)
+            configureGlassInputBarAppearance(inputBar)
         } else if Application.isInPrevaricationMode {
             inputBar.backgroundView.backgroundColor = UIColor(Colors.prevaricationModeBackground)
             inputBar.contentView.backgroundColor = UIColor(Colors.prevaricationModeBackground)
         }
     }
 
-    private func configureV26InputBarAppearance(_ inputBar: InputBarAccessoryView) {
-        guard UIApplication.isFullyV26Compatible else { return }
-
+    private func configureGlassInputBarAppearance(
+        _ inputBar: InputBarAccessoryView
+    ) {
         typealias Floats = AppConstants.CGFloats.ChatPageViewService.InputBar
         typealias Strings = AppConstants.Strings.ChatPageViewService.InputBar
 
@@ -340,15 +338,13 @@ struct ChatPageViewControllerFactory {
         inputBar.inputTextView.layer.borderWidth = 0
 
         inputBar.inputTextView.textContainerInset = UIEdgeInsets(
-            top: Floats.v26TextContainerVerticalInset,
-            left: Floats.v26TextContainerHorizontalInset,
-            bottom: Floats.v26TextContainerVerticalInset,
+            top: Floats.textContainerVerticalInset,
+            left: Floats.textContainerHorizontalInset,
+            bottom: Floats.textContainerVerticalInset,
             right: inputBar.sendButton.frame.width +
                 Floats.textContainerInsetRightIncrement +
-                Floats.v26TextContainerHorizontalInset
+                Floats.textContainerHorizontalInset
         )
-
-        guard #available(iOS 26, *) else { return }
 
         // Add glass capsule behind text view.
         let inputTextViewGlassEffect = UIGlassEffect()
@@ -390,8 +386,8 @@ struct ChatPageViewControllerFactory {
         guard let attachMediaButton = inputBar.leftStackView.attachMediaButton else { return }
 
         attachMediaButton.frame.size = .init(
-            width: Floats.v26AttachMediaButtonSize,
-            height: Floats.v26AttachMediaButtonSize
+            width: Floats.attachMediaButtonSize,
+            height: Floats.attachMediaButtonSize
         )
 
         let attachMediaButtonGlassEffect = UIGlassEffect()
@@ -401,7 +397,7 @@ struct ChatPageViewControllerFactory {
 
         attachMediaButtonGlassEffectView.clipsToBounds = true
         attachMediaButtonGlassEffectView.isUserInteractionEnabled = false
-        attachMediaButtonGlassEffectView.layer.cornerRadius = Floats.v26AttachMediaButtonSize / 2
+        attachMediaButtonGlassEffectView.layer.cornerRadius = Floats.attachMediaButtonSize / 2
         attachMediaButtonGlassEffectView.translatesAutoresizingMaskIntoConstraints = false
 
         attachMediaButton.insertSubview(
@@ -411,10 +407,10 @@ struct ChatPageViewControllerFactory {
 
         NSLayoutConstraint.activate([
             attachMediaButtonGlassEffectView.widthAnchor.constraint(
-                equalToConstant: Floats.v26AttachMediaButtonSize
+                equalToConstant: Floats.attachMediaButtonSize
             ),
             attachMediaButtonGlassEffectView.heightAnchor.constraint(
-                equalToConstant: Floats.v26AttachMediaButtonSize
+                equalToConstant: Floats.attachMediaButtonSize
             ),
             attachMediaButtonGlassEffectView.centerXAnchor.constraint(
                 equalTo: attachMediaButton.centerXAnchor
@@ -424,9 +420,9 @@ struct ChatPageViewControllerFactory {
             ),
         ])
 
-        // Use SF Symbol for V26 attach button.
+        // Use SF Symbol for attach button.
         let attachMediaButtonImage = UIImage(
-            systemName: Strings.v26AttachMediaButtonImageSystemName,
+            systemName: Strings.attachMediaButtonImageSystemName,
             withConfiguration: UIImage.SymbolConfiguration(weight: .medium)
         )
 

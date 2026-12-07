@@ -22,9 +22,6 @@ import ComponentKit
 ///
 /// To combine the bar with the content it filters, use
 /// ``inView(withQuery:keyboardType:placeholderText:onSubmit:content:)``.
-///
-/// - Note: When the app runs with full iOS 26 compatibility, the bar renders with a glass
-///   effect; otherwise, it renders with a filled, rounded background.
 struct SearchBar: View {
     // MARK: - Constants Accessors
 
@@ -101,28 +98,17 @@ struct SearchBar: View {
                 .opacity(query.isEmpty ? 0 : Floats.clearButtonImageOpacity)
             }
             .padding(.horizontal, Floats.innerHStackHorizontalPadding)
-            .if(
-                UIApplication.isFullyV26Compatible
-            ) {
-                $0
-                    .glassEffect(padding: Floats.glassEffectPadding)
-            } else: {
-                $0
-                    .background(ThemeService.isDarkModeActive ? Colors.innerHStackDarkBackground : Colors.innerHStackLightBackground)
-                    .cornerRadius(Floats.innerHStackCornerRadius)
-            }
+            .glassEffect(padding: Floats.glassEffectPadding)
         }
         .padding(.bottom, bottomPadding)
-        .padding(.horizontal, UIApplication.isFullyV26Compatible ? Floats.v26HorizontalPadding : nil)
-        .background(UIApplication.isFullyV26Compatible ? Color.clear : .navigationBarBackground)
+        .padding(.horizontal, Floats.horizontalPadding)
     }
 
     // MARK: - View Builder
 
     /// Creates a view that combines a search bar with the given content.
     ///
-    /// When the app runs with full iOS 26 compatibility, the bar floats at the bottom of the
-    /// content; otherwise, it sits above the content.
+    /// The bar floats at the bottom of the content.
     ///
     /// - Parameters:
     ///   - query: A binding to the search query the bar displays and edits.
@@ -134,7 +120,6 @@ struct SearchBar: View {
     ///   - content: The content the search bar filters.
     ///
     /// - Returns: A view that lays out the search bar together with the given content.
-    @ViewBuilder
     static func inView(
         withQuery query: Binding<String>,
         keyboardType: UIKeyboardType? = nil,
@@ -142,31 +127,18 @@ struct SearchBar: View {
         onSubmit: ((String) -> Void)? = nil,
         content: @escaping () -> some View
     ) -> some View {
-        if UIApplication.isFullyV26Compatible {
-            ZStack {
-                content()
-                    .padding(.bottom, NavigationBar.height)
+        ZStack {
+            content()
+                .padding(.bottom, NavigationBar.height)
 
-                VStack {
-                    Spacer()
-                    SearchBar(
-                        query,
-                        keyboardType: keyboardType,
-                        placeholderText: placeholderText,
-                        onSubmit: onSubmit
-                    )
-                }
-            }
-        } else {
-            VStack(spacing: 0) {
+            VStack {
+                Spacer()
                 SearchBar(
                     query,
                     keyboardType: keyboardType,
                     placeholderText: placeholderText,
                     onSubmit: onSubmit
                 )
-
-                content()
             }
         }
     }

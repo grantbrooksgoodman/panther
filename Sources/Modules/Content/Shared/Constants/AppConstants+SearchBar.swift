@@ -23,13 +23,12 @@ extension AppConstants.CGFloats {
 
         static let glassEffectPadding: CGFloat = 4
 
-        static let innerHStackCornerRadius: CGFloat = 10
+        static let horizontalPadding: CGFloat = 15
+
         static let innerHStackHorizontalPadding: CGFloat = 8
 
         static let textFieldFrameHeight: CGFloat = 36
         static let textFieldMinimumScaleFactor: CGFloat = 0.5
-
-        static let v26HorizontalPadding: CGFloat = 15
     }
 }
 
@@ -39,9 +38,6 @@ extension AppConstants.Colors {
     enum SearchBar {
         static let clearButtonImageForeground = Color.secondary
         static let searchImageForeground = Color.secondary
-
-        static let innerHStackDarkBackground = Color(hex: 0x3B3A3F)
-        static let innerHStackLightBackground = Color(hex: 0xE7E7E9)
     }
 }
 

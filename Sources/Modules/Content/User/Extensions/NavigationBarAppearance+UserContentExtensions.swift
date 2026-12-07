@@ -24,22 +24,14 @@ extension NavigationBarAppearance {
                 barButtonItemColor: .navigationBarTitle,
                 showsDivider: true
             ))
-        } else if UIApplication.isFullyV26Compatible {
-            .default(scrollEdgeConfig: nil)
         } else {
-            .default(scrollEdgeConfig: .init(
-                titleColor: .navigationBarTitle,
-                backgroundColor: (ThemeService.isDarkModeActive ? UIColor.black : .white).withAlphaComponent(0.98),
-                barButtonItemColor: .accent,
-                showsDivider: false
-            ))
+            .default(scrollEdgeConfig: nil)
         }
     }
 
     /// The navigation bar appearance for the chat page.
     static var chatPageView: NavigationBarAppearance {
-        guard !Application.isInPrevaricationMode,
-              UIApplication.isFullyV26Compatible else { return .appDefault }
+        guard !Application.isInPrevaricationMode else { return .appDefault }
 
         return .custom(
             .init(
@@ -48,14 +40,13 @@ extension NavigationBarAppearance {
                 barButtonItemColor: .accent,
                 showsDivider: false
             ),
-            scrollEdgeConfig: .v26ScrollEdgeConfig
+            scrollEdgeConfig: .transparent
         )
     }
 
     /// The navigation bar appearance for the conversations page.
     static var conversationsPageView: NavigationBarAppearance {
-        guard Application.isInPrevaricationMode,
-              UIApplication.isFullyV26Compatible else { return .appDefault }
+        guard Application.isInPrevaricationMode else { return .appDefault }
 
         let defaultConfiguration: NavigationBarConfiguration = .init(
             titleColor: .navigationBarTitle,
@@ -79,19 +70,18 @@ extension NavigationBarAppearance {
 
     /// The navigation bar appearance for the new chat page.
     static var newChatPageView: NavigationBarAppearance {
-        guard !Application.isInPrevaricationMode,
-              UIApplication.isFullyV26Compatible else { return .appDefault }
+        guard !Application.isInPrevaricationMode else { return .appDefault }
 
         return .custom(
-            .v26ScrollEdgeConfig,
-            scrollEdgeConfig: .v26ScrollEdgeConfig
+            .transparent,
+            scrollEdgeConfig: .transparent
         )
     }
 }
 
 @MainActor
 private extension NavigationBarConfiguration {
-    static var v26ScrollEdgeConfig: NavigationBarConfiguration {
+    static var transparent: NavigationBarConfiguration {
         .init(
             titleColor: .navigationBarTitle,
             backgroundColor: .clear,

@@ -196,11 +196,6 @@ private final class PassthroughWindow: UIWindow {
                 } ?? view
         }
 
-        guard #available(iOS 18, *) else {
-            guard let hitView = super.hitTest(point, with: event) else { return nil }
-            return rootViewController?.view == hitView ? nil : hitView
-        }
-
         guard let hitView = super.hitTest(point, with: event),
               _hitTest(point, from: hitView) != rootViewController?.view else { return nil }
         return hitView

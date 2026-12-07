@@ -104,9 +104,7 @@ struct ConversationsPageView: View {
                                     while: \.isRefreshing
                                 )
                             } // NIT: Not sure why this works to restore the refresh control.
-                            .if(UIApplication.isFullyV26Compatible) {
-                                $0.background(EmptyUIView())
-                            }
+                            .background(EmptyUIView())
                         }
                         .searchable(
                             text: searchQueryBinding,
@@ -135,7 +133,7 @@ struct ConversationsPageView: View {
                 }
             }
         }
-        .if(Application.isInPrevaricationMode && UIApplication.isFullyV26Compatible) {
+        .if(Application.isInPrevaricationMode) {
             $0
                 .preferredStatusBarStyle(.darkContent)
         }

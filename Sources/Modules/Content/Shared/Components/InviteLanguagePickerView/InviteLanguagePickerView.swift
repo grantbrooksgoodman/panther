@@ -95,7 +95,7 @@ struct InviteLanguagePickerView: View {
                 showsDivider: false,
                 sizeClass: .sheet
             ),
-            usesV26Attributes: !Application.isInPrevaricationMode
+            usesGlassAttributes: !Application.isInPrevaricationMode
         )
         .background(Color.groupedContentBackground)
         .ignoresSafeArea()

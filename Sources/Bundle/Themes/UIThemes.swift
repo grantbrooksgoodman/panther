@@ -98,7 +98,7 @@ extension UITheme {
     private static var appDefaultColoredItems: Set<Item> {
         let accent = Item(
             .accent,
-            set: UIApplication.isFullyV26Compatible ? .init(.black, variant: .white) : .init(.systemBlue)
+            set: .init(.black, variant: .white)
         )
 
         let background = Item(.background, set: .init(.white, variant: .black))
@@ -246,7 +246,7 @@ extension UITheme {
         let navigationBarTitle = Item(.navigationBarTitle, set: .init(.white))
         let navigationBarButton = Item(
             .navigationBarButton,
-            set: .init(UIApplication.isFullyV26Compatible ? .black : .white)
+            set: .init(.black)
         )
 
         let senderBubble = Item(.senderBubble, set: .init(senderBubbleColor))

@@ -225,7 +225,7 @@ extension SettingsPageView {
         .init(
             .button { viewModel.send(.signOutButtonTapped) },
             innerText: viewModel.strings.value(for: .signOutButtonText),
-            isInspectable: UIApplication.isFullyV26Compatible,
+            isInspectable: true,
             imageView: {
                 SquareIconView.image(
                     .init(

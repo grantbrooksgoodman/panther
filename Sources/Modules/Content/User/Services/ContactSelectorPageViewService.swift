@@ -168,7 +168,6 @@ struct ContactSelectorPageViewService {
             }
 
             await AKActionSheet(
-                message: UIApplication.isFullyV26Compatible ? nil : user.displayName,
                 actions: [addToConversationAction],
                 cancelButtonTitle: Localized(.cancel).wrappedValue,
                 sourceItem: .custom(.string(sourceItemString))

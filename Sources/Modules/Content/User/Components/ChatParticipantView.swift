@@ -71,7 +71,7 @@ struct ChatParticipantView: View {
                     Components.text(
                         participant.displayName,
                         font: .systemSemibold,
-                        isInspectable: UIApplication.isFullyV26Compatible
+                        isInspectable: true
                     )
 
                     if let firstUser = participant.firstUser {

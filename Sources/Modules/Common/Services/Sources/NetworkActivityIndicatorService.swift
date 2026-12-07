@@ -34,11 +34,7 @@ struct NetworkActivityIndicatorService: NetworkActivityIndicatorDelegate {
 
     /// The tint color of the network activity indicator's progress view.
     var progressViewTintColor: Color? {
-        if UIApplication.isFullyV26Compatible {
-            ThemeService.isDarkModeActive ? .white : .black
-        } else {
-            .white
-        }
+        ThemeService.isDarkModeActive ? .white : .black
     }
 
     // MARK: - Methods

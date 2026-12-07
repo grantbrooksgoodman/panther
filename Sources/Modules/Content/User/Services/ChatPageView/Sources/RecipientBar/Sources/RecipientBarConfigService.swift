@@ -201,7 +201,7 @@ final class RecipientBarConfigService {
         typealias Floats = AppConstants.CGFloats.ChatPageViewService.RecipientBarService.Layout
         let recipientBarFrameHeight = Floats.frameHeight + value(for: sublevel)
         recipientBarView.frame.size.height = recipientBarFrameHeight
-        chatPageViewService.recipientBar?.layout.configureBorders()
+        chatPageViewService.recipientBar?.layout.configureGlassEffectView()
         tableView.contentInset.bottom = recipientBarFrameHeight
     }
 

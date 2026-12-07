@@ -119,29 +119,20 @@ struct ConversationCellViewService {
                 actions.append(setToCurrentUserAction)
             }
 
-            let alertMessage = "\(languageString): \(languageName)\n\(regionString): \(regionName)"
-            if UIApplication.isFullyV26Compatible {
-                let matchingLabels = uiApplication
-                    .presentedViews
-                    .compactMap { $0 as? UILabel }
-                    .filter { $0.tag == user.languageCode.uppercased().hashValue }
+            let matchingLabels = uiApplication
+                .presentedViews
+                .compactMap { $0 as? UILabel }
+                .filter { $0.tag == user.languageCode.uppercased().hashValue }
 
-                await AKActionSheet(
-                    title: user.displayName,
-                    message: alertMessage,
-                    actions: actions,
-                    cancelButtonTitle: Localized(.cancel).wrappedValue,
-                    sourceItem: .custom(.view(
-                        matchingLabels.count > 1 ? nil : matchingLabels.first
-                    ))
-                ).present(translating: [])
-            } else {
-                await AKAlert(
-                    title: user.displayName,
-                    message: alertMessage,
-                    actions: actions
-                ).present(translating: [])
-            }
+            await AKActionSheet(
+                title: user.displayName,
+                message: "\(languageString): \(languageName)\n\(regionString): \(regionName)",
+                actions: actions,
+                cancelButtonTitle: Localized(.cancel).wrappedValue,
+                sourceItem: .custom(.view(
+                    matchingLabels.count > 1 ? nil : matchingLabels.first
+                ))
+            ).present(translating: [])
         }
     }
 
