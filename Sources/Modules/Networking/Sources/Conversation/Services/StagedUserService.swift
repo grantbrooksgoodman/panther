@@ -52,9 +52,9 @@ struct StagedUserService {
     func resolveUser(
         for identity: StagedUserIdentity
     ) async throws(Exception) -> User {
-        if await networking.userService.accountExists(
-            for: identity.phoneNumber
-        ) {
+        if await (try? networking.userService.getUser(
+            phoneNumber: identity.phoneNumber
+        )) != nil {
             let existingUser = try await networking.userService.getUser(
                 phoneNumber: identity.phoneNumber
             )

@@ -39,9 +39,10 @@ import Networking
 /// - Otherwise, the reducer sends a verification code to the phone number. When the code is sent,
 ///   the reducer records the issued identifier, phone number, and region with
 ///   ``OnboardingService`` and pushes the verification code entry page.
-/// - If verification fails, the reducer removes the overlay, re-enables the buttons, and surfaces
-///   the error as a toast. Failures caused by the user – an invalid phone number, an expired
-///   session, or a cancelled web context – are marked non-reportable before logging.
+/// - If the account existence check or verification fails, the reducer removes the overlay,
+///   re-enables the buttons, and surfaces the error as a toast. Failures caused by the user – an
+///   invalid phone number, an expired session, or a cancelled web context – are marked
+///   non-reportable before logging.
 struct VerifyNumberPageReducer: Reducer {
     // MARK: - Dependencies
 
@@ -81,9 +82,13 @@ struct VerifyNumberPageReducer: Reducer {
         /// value that indicates whether the user selected the cancel option.
         case accountExistsAlertDismissed(cancelled: Bool)
 
+        /// An action that indicates the account existence check failed, carrying the resulting
+        /// `Exception`.
+        case getUserFailed(Exception)
+
         /// An action that indicates the account existence check resolved, carrying a Boolean
         /// value that indicates whether an account is registered with the entered phone number.
-        case accountExistsReturned(Bool)
+        case getUserReturned(Bool)
 
         /// An action that indicates the entered phone number changed, carrying the new value.
         case phoneNumberStringChanged(String)
@@ -207,7 +212,35 @@ struct VerifyNumberPageReducer: Reducer {
                 navigation.navigate(to: .onboarding(.stack([.signIn])))
             }
 
-        case let .accountExistsReturned(accountExists):
+        case .backButtonTapped:
+            navigation.navigate(to: .onboarding(.pop))
+
+        case .continueButtonTapped:
+            let continueButtonEffect: Effect<Action> = .task(delay: .milliseconds(100)) {
+                .runContinueButtonEffect
+            }
+
+            return .fireAndForget { @MainActor in
+                uiApplication.resignFirstResponders()
+            }.merge(with: continueButtonEffect)
+
+        case .didSwipeDown:
+            return .fireAndForget { @MainActor in
+                uiApplication.resignFirstResponders()
+            }
+
+        case let .getUserFailed(exception):
+            coreUI.removeOverlay()
+
+            state.isBackButtonEnabled = true
+            state.isContinueButtonEnabled = state.numberIsValidLength
+
+            Logger.log(
+                exception,
+                with: .toast
+            )
+
+        case let .getUserReturned(accountExists):
             if accountExists {
                 coreUI.removeOverlay()
                 return .task {
@@ -229,23 +262,6 @@ struct VerifyNumberPageReducer: Reducer {
                         return .verifyPhoneNumberFailed(error)
                     }
                 }
-            }
-
-        case .backButtonTapped:
-            navigation.navigate(to: .onboarding(.pop))
-
-        case .continueButtonTapped:
-            let continueButtonEffect: Effect<Action> = .task(delay: .milliseconds(100)) {
-                .runContinueButtonEffect
-            }
-
-            return .fireAndForget { @MainActor in
-                uiApplication.resignFirstResponders()
-            }.merge(with: continueButtonEffect)
-
-        case .didSwipeDown:
-            return .fireAndForget { @MainActor in
-                uiApplication.resignFirstResponders()
             }
 
         case let .phoneNumberStringChanged(phoneNumberString):
@@ -275,10 +291,18 @@ struct VerifyNumberPageReducer: Reducer {
             coreUI.addOverlay(alpha: 0.5, activityIndicator: .largeWhite)
 
             let phoneNumber = state.phoneNumber
-            return .task {
-                @Dependency(\.networking.userService) var userService: UserService
-                let result = await userService.accountExists(for: phoneNumber)
-                return .accountExistsReturned(result)
+            return .task { @MainActor in
+                do throws(Exception) {
+                    _ = try await networking
+                        .userService
+                        .getUser(phoneNumber: phoneNumber)
+                    return .getUserReturned(true)
+                } catch {
+                    guard !error.isEqual(
+                        to: .noUsersWithPhoneNumber
+                    ) else { return .getUserReturned(false) }
+                    return .getUserFailed(error)
+                }
             }
 
         case let .selectedRegionCodeChanged(selectedRegionCode):

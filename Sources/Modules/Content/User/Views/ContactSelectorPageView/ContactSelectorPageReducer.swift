@@ -270,7 +270,7 @@ struct ContactSelectorPageReducer: Reducer {
         case let .resolveFailed(exception):
             Logger.log(
                 exception,
-                with: .toast
+                with: .toastInPrerelease
             )
 
             state.viewState = .loaded

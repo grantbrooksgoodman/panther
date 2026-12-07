@@ -275,7 +275,7 @@ final class RecordingUIService {
             guard !error.isEqual(to: .noAudioRecorderToStop) else { return }
             Logger.log(
                 error,
-                with: .toast
+                with: .toastInPrerelease
             )
         }
     }

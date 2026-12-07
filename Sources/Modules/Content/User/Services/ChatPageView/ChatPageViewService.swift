@@ -380,7 +380,7 @@ final class ChatPageViewService {
 
         contextMenu?.interaction.removeKeyboardWillShowObserver()
 
-        Task.background { @MainActor [weak self] in
+        Task(priority: .background) { @MainActor [weak self] in
             guard let self else { return }
 
             do throws(Exception) {

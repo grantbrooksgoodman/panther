@@ -127,7 +127,7 @@ final class RecipientBarConfigService {
 
         // NIT: Observed bugs with this disabled, but iMessage does it this way.
 //            viewController.messageInputBar.inputTextView.text = ""
-        Task.background { @MainActor in
+        Task(priority: .background) { @MainActor in
             try? await chatPageViewService
                 .typingIndicator?
                 .textViewDidChange(to: "")

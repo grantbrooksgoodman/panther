@@ -117,7 +117,7 @@ final class ReactionSessionService {
 
         // Notify users of reaction to message
 
-        Task.background { @MainActor in
+        Task(priority: .background) { @MainActor in
             do throws(Exception) {
                 try await notifyUsers(
                     ofReaction: reaction,

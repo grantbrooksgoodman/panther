@@ -47,11 +47,11 @@ import Networking
 ///   verification code configuration. Tapping back in that configuration returns to the phone
 ///   number configuration rather than popping the page.
 /// - If authentication succeeds, the reducer persists the authenticated user's identifier as the
-///   signed-in user's ID, logs a sign-in analytics event, and presents the splash page. If
-///   verification or authentication fails, the reducer removes the overlay, re-enables the
-///   buttons, and surfaces the error as a toast. Failures caused by the user – an invalid phone
-///   number, an incorrect code, an expired session, or a cancelled web context – are marked
-///   non-reportable before logging.
+///   signed-in user's ID, logs a sign-in analytics event, and presents the splash page. If the
+///   account existence check, verification, or authentication fails, the reducer removes the
+///   overlay, re-enables the buttons, and surfaces the error as a toast. Failures caused by the
+///   user – an invalid phone number, an incorrect code, an expired session, or a cancelled web
+///   context – are marked non-reportable before logging.
 struct SignInPageReducer: Reducer {
     // MARK: - Dependencies
 
@@ -97,16 +97,20 @@ struct SignInPageReducer: Reducer {
         /// Boolean value that indicates whether the user selected the cancel option.
         case accountDoesNotExistAlertDismissed(cancelled: Bool)
 
-        /// An action that indicates the account existence check resolved, carrying a Boolean
-        /// value that indicates whether an account is registered with the entered phone number.
-        case accountExistsReturned(Bool)
-
         /// An action that indicates authentication failed, carrying the resulting `Exception`.
         case authenticateUserFailed(Exception)
 
         /// An action that indicates authentication succeeded, carrying the authenticated user's
         /// identifier.
         case authenticateUserReturned(String)
+
+        /// An action that indicates the account existence check failed, carrying the resulting
+        /// `Exception`.
+        case getUserFailed(Exception)
+
+        /// An action that indicates the account existence check resolved, carrying a Boolean
+        /// value that indicates whether an account is registered with the entered phone number.
+        case getUserReturned(Bool)
 
         /// An action that indicates the entered phone number changed, carrying the new value.
         case phoneNumberStringChanged(String)
@@ -266,33 +270,6 @@ struct SignInPageReducer: Reducer {
                 }
             }
 
-        case let .accountExistsReturned(accountExists):
-            if accountExists {
-                let phoneNumber = state.phoneNumber
-                let verifyPhoneNumberTask: Effect<Action> = .task { @MainActor in
-                    @Dependency(\.networking.auth) var auth: any AuthDelegate
-                    do throws(Exception) {
-                        return try await .verifyPhoneNumberReturned(
-                            auth.verifyPhoneNumber(
-                                internationalNumber: phoneNumber.compiledNumberString
-                            )
-                        )
-                    } catch {
-                        return .verifyPhoneNumberFailed(error)
-                    }
-                }.cancellable(id: State.TaskID.verifyPhoneNumber)
-
-                return .cancel(id: State.TaskID.authenticateUser)
-                    .merge(with: verifyPhoneNumberTask)
-            } else {
-                coreUI.removeOverlay()
-                return .task {
-                    @Dependency(\.onboardingService) var onboardingService: OnboardingService
-                    let result = await onboardingService.presentAccountDoesNotExistAlert()
-                    return .accountDoesNotExistAlertDismissed(cancelled: result)
-                }
-            }
-
         case let .accountDoesNotExistAlertDismissed(cancelled: cancelled):
             coreUI.removeOverlay()
 
@@ -365,6 +342,44 @@ struct SignInPageReducer: Reducer {
                 uiApplication.resignFirstResponders()
             }
 
+        case let .getUserFailed(exception):
+            coreUI.removeOverlay()
+
+            state.isBackButtonEnabled = true
+            state.isContinueButtonEnabled = state.numberIsValidLength
+
+            Logger.log(
+                exception,
+                with: .toast
+            )
+
+        case let .getUserReturned(accountExists):
+            if accountExists {
+                let phoneNumber = state.phoneNumber
+                let verifyPhoneNumberTask: Effect<Action> = .task { @MainActor in
+                    @Dependency(\.networking.auth) var auth: any AuthDelegate
+                    do throws(Exception) {
+                        return try await .verifyPhoneNumberReturned(
+                            auth.verifyPhoneNumber(
+                                internationalNumber: phoneNumber.compiledNumberString
+                            )
+                        )
+                    } catch {
+                        return .verifyPhoneNumberFailed(error)
+                    }
+                }.cancellable(id: State.TaskID.verifyPhoneNumber)
+
+                return .cancel(id: State.TaskID.authenticateUser)
+                    .merge(with: verifyPhoneNumberTask)
+            } else {
+                coreUI.removeOverlay()
+                return .task {
+                    @Dependency(\.onboardingService) var onboardingService: OnboardingService
+                    let result = await onboardingService.presentAccountDoesNotExistAlert()
+                    return .accountDoesNotExistAlertDismissed(cancelled: result)
+                }
+            }
+
         case let .phoneNumberStringChanged(phoneNumberString):
             state.phoneNumberString = phoneNumberString
             state.isContinueButtonEnabled = state.numberIsValidLength
@@ -387,8 +402,17 @@ struct SignInPageReducer: Reducer {
             case .phoneNumber:
                 let phoneNumber = state.phoneNumber
                 return .task { @MainActor in
-                    let result = await networking.userService.accountExists(for: phoneNumber)
-                    return .accountExistsReturned(result)
+                    do throws(Exception) {
+                        _ = try await networking
+                            .userService
+                            .getUser(phoneNumber: phoneNumber)
+                        return .getUserReturned(true)
+                    } catch {
+                        guard !error.isEqual(
+                            to: .noUsersWithPhoneNumber
+                        ) else { return .getUserReturned(false) }
+                        return .getUserFailed(error)
+                    }
                 }
 
             case .verificationCode:

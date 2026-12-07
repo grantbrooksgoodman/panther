@@ -28,7 +28,7 @@ extension FeaturePermissionPageView.Configuration {
                     } catch {
                         Logger.log(
                             error,
-                            with: .toastInPrerelease
+                            with: .toast
                         )
                     }
                 }
@@ -57,7 +57,7 @@ extension FeaturePermissionPageView.Configuration {
                         Logger.log(
                             error,
                             domain: .penPals,
-                            with: .toastInPrerelease
+                            with: .toast
                         )
                     }
                 }

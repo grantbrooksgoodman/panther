@@ -490,7 +490,7 @@ struct MessageSessionService {
             of message: Message,
             in conversation: Conversation
         ) {
-            Task.background {
+            Task(priority: .background) {
                 do throws(Exception) {
                     try await services.notification.notify(
                         otherUsers.filter {

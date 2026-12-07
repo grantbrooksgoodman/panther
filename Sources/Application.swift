@@ -150,7 +150,7 @@ enum Application {
 
         /* MARK: LanguageModels Setup */
 
-        LanguageModels.registerLogDelegate(LanguageModelLoggerDelegate())
+        LanguageModels.registerLogDelegate(LanguageModelLoggerDelegate.shared)
         LanguageModels.showsToastsForLogEntryLevel.wrappedValue = .error
         LanguageModels.logLevel = .info
 

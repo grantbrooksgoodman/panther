@@ -96,8 +96,8 @@ final class SceneDelegate: UIResponder, UIGestureRecognizerDelegate, UIWindowSce
         clientSession.store.flushNow()
         uiCacheInvalidationService.refreshNotificationExtensionNameMap()
 
-        Task.background {
-            if let badgeNumber = await clientSession
+        Task(priority: .background) {
+            if let badgeNumber = clientSession
                 .entity
                 .user
                 .currentUser?

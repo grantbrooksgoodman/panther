@@ -14,10 +14,23 @@ import AppSubsystem
 import LanguageModels
 
 struct LanguageModelLoggerDelegate: LanguageModelLogDelegate {
+    // MARK: - Properties
+
+    static let shared = LanguageModelLoggerDelegate()
+
+    private let encounteredExceptions = LockIsolated(Set<Exception>())
+
+    // MARK: - Init
+
+    private init() {}
+
+    // MARK: - LanguageModelLogDelegate Conformance
+
     func log(_ entry: LanguageModelLogEntry) {
-        if let error = entry.error {
-            return Logger.log(
-                Exception(
+        var resolvedException: Exception?
+        encounteredExceptions.projectedValue.withValue {
+            if let error = entry.error {
+                let exception = Exception(
                     error,
                     userInfo: [
                         "Category": entry.category,
@@ -29,13 +42,13 @@ struct LanguageModelLoggerDelegate: LanguageModelLogDelegate {
                         function: entry.function,
                         line: entry.line
                     )
-                ),
-                domain: .languageModels,
-                with: entry.showsToast ? .toast(style: .error) : nil
-            )
-        } else if entry.level == .error {
-            return Logger.log(
-                Exception(
+                )
+
+                guard !$0.contains(exception) else { return }
+                $0.insert(exception)
+                resolvedException = exception
+            } else if entry.level == .error {
+                let exception = Exception(
                     entry.message,
                     userInfo: ["Category": entry.category],
                     metadata: .init(
@@ -44,21 +57,46 @@ struct LanguageModelLoggerDelegate: LanguageModelLogDelegate {
                         function: entry.function,
                         line: entry.line
                     )
-                ),
-                domain: .languageModels,
-                with: entry.showsToast ? .toast(style: .error) : nil
-            )
+                )
+
+                guard !$0.contains(exception) else { return }
+                $0.insert(exception)
+                resolvedException = exception
+            }
         }
 
-        Logger.log(
-            "[\(entry.category.uppercased())/\(entry.level.rawValue.uppercased())] \(entry.message)",
-            domain: .languageModels,
-            with: entry.showsToast ? .toast : nil,
-            sender: entry.fileName.filePrefix,
-            fileName: entry.fileName,
-            function: entry.function,
-            line: entry.line
-        )
+        if let resolvedException {
+            Logger.log(
+                resolvedException,
+                domain: .languageModels,
+                with: entry.showsToast ? .toastInPrerelease(
+                    style: .error,
+                    isPersistent: false
+                ) : nil
+            )
+        } else if entry.error == nil,
+                  entry.level != .error {
+            Logger.log(
+                "[\(entry.category.uppercased())/\(entry.level.rawValue.uppercased())] \(entry.message)",
+                domain: .languageModels,
+                sender: entry.fileName.filePrefix,
+                fileName: entry.fileName,
+                function: entry.function,
+                line: entry.line
+            )
+
+            guard entry.showsToast else { return }
+            Task { @MainActor in
+                Toast.show(
+                    .init(
+                        .capsule(style: .info),
+                        title: "\(entry.category) (\(entry.level.rawValue))",
+                        message: entry.message,
+                        perpetuation: .ephemeral(.seconds(10))
+                    )
+                )
+            }
+        }
     }
 }
 
@@ -81,6 +119,25 @@ extension LanguageModelLogEntry.Level: @retroactive RawRepresentable {
         case "error": self = .error
         case "info": self = .info
         default: return nil
+        }
+    }
+}
+
+extension Exception: @retroactive Hashable {
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(code)
+        hasher.combine(descriptor)
+        hasher.combine(isReportable)
+        hasher.combine(metadata)
+        hasher.combine(underlyingExceptions)
+
+        // Mirrors `Exception.==`, which compares only string-valued entries
+        // and the count of the remaining ones. Hashing anything finer-grained
+        // would break `Hashable`'s contract for exceptions that compare equal.
+        if let userInfo {
+            let stringBasedUserInfo = userInfo.compactMapValues { $0 as? String }
+            hasher.combine(stringBasedUserInfo)
+            hasher.combine(userInfo.count - stringBasedUserInfo.count)
         }
     }
 }

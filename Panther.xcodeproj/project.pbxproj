@@ -5074,16 +5074,16 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/grantbrooksgoodman/networking";
 			requirement = {
-				branch = main;
-				kind = branch;
+				kind = exactVersion;
+				version = 32.0.11;
 			};
 		};
 		A22AE21E3091CB32004D6D64 /* XCRemoteSwiftPackageReference "language-models" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/grantbrooksgoodman/language-models";
 			requirement = {
-				branch = main;
-				kind = branch;
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.2.7;
 			};
 		};
 		A244335B2FB5407E001C810F /* XCRemoteSwiftPackageReference "PhoneNumberKit" */ = {

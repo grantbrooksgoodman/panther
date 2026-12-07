@@ -164,7 +164,7 @@ struct InviteService {
         } catch {
             Logger.log(
                 error,
-                with: .toast
+                with: .toastInPrerelease
             )
 
             return false

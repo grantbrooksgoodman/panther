@@ -46,7 +46,7 @@ extension ChatPageViewController: @MainActor InputBarAccessoryViewDelegate {
         textViewTextDidChangeTo text: String
     ) {
         @Dependency(\.chatPageViewService.typingIndicator) var typingIndicatorService: TypingIndicatorService?
-        Task.background { @MainActor in
+        Task(priority: .background) { @MainActor in
             do throws(Exception) {
                 try await typingIndicatorService?.textViewDidChange(
                     to: text

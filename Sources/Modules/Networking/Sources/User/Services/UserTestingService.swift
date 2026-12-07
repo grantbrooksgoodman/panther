@@ -118,7 +118,10 @@ final class UserTestingService: @unchecked Sendable {
         guard build.isDeveloperModeEnabled,
               build.milestone != .generalRelease else { return }
 
-        Task.background(delayedBy: .seconds(15)) {
+        Task.delayed(
+            by: .seconds(15),
+            priority: .background
+        ) {
             do throws(Exception) {
                 let initialCount = randomPhrases.count
                 try await randomPhrases.append(contentsOf: getRandomMessages(
@@ -129,7 +132,10 @@ final class UserTestingService: @unchecked Sendable {
                 randomPhrases = randomPhrases.unique
                 Logger.log(
                     "Added \(randomPhrases.count - initialCount) messages to random phrase catalog.",
-                    with: .toastInPrerelease,
+                    with: .toastInPrerelease(
+                        style: .info,
+                        isPersistent: false
+                    ),
                     sender: self
                 )
             } catch {
@@ -318,7 +324,7 @@ final class UserTestingService: @unchecked Sendable {
 
         guard let imageData = await randomImageData else {
             throw Exception(
-                "Failed to compress image.",
+                "Failed to get random image data.",
                 metadata: .init(sender: self)
             )
         }
@@ -492,6 +498,7 @@ final class UserTestingService: @unchecked Sendable {
             ) > 0.8 else {
             throw Exception(
                 "Failed to get random message.",
+                isReportable: false,
                 metadata: .init(sender: self)
             )
         }

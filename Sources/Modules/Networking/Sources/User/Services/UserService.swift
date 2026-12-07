@@ -71,7 +71,7 @@ final class UserService: @unchecked Sendable {
         phoneNumber: PhoneNumber,
         pushTokens: [String]?
     ) async throws(Exception) -> User {
-        if await accountExists(for: phoneNumber) {
+        if await (try? getUser(phoneNumber: phoneNumber)) != nil {
             throw Exception(
                 "User already exists for this phone number.",
                 userInfo: ["PhoneNumber": phoneNumber.encoded],
@@ -102,25 +102,6 @@ final class UserService: @unchecked Sendable {
         )
 
         return mockUser
-    }
-
-    // MARK: - Collision Detection
-
-    /// Returns a Boolean value that indicates whether an account is registered with the given
-    /// phone number.
-    ///
-    /// - Parameter phoneNumber: The phone number to check.
-    ///
-    /// - Returns: `true` if an account exists for the phone number; otherwise, `false`.
-    func accountExists(
-        for phoneNumber: PhoneNumber
-    ) async -> Bool {
-        do {
-            _ = try await getUser(phoneNumber: phoneNumber)
-            return true
-        } catch {
-            return false
-        }
     }
 
     // MARK: - Get All Users
