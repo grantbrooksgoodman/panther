@@ -67,7 +67,7 @@ extension AppConstants.CGFloats.ChatPageViewService {
             static let selectContactButtonFrameHeight: CGFloat = 22
             static let selectContactButtonFrameWidth: CGFloat = 22
             static let selectContactButtonMinXDecrement: CGFloat = 5
-            static let selectContactButtonXOriginDecrement: CGFloat = 40
+            static let selectContactButtonXOriginDecrement: CGFloat = 15
 
             static let textFieldFrameHeight: CGFloat = 24
             static let textFieldWidthDecrement: CGFloat = 85

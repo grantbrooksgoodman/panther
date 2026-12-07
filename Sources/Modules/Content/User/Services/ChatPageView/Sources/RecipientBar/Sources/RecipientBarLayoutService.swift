@@ -6,8 +6,6 @@
 //  Copyright © 2013-2024 NEOTechnica Corporation. All rights reserved.
 //
 
-// swiftlint:disable type_body_length
-
 /* Native */
 import Foundation
 import UIKit
@@ -336,14 +334,8 @@ final class RecipientBarLayoutService {
         guard let recipientBarView,
               let selectContactButton = selectContactButton ?? self.selectContactButton else { return }
 
-        let xOriginOffset = recipientBarView.frame.maxX - selectContactButton.frame.size.width
-        let decrementValue = Floats.selectContactButtonXOriginDecrement
-
-        selectContactButton.frame.origin.x = xOriginOffset - decrementValue
-        while selectContactButton.frame.maxX > recipientBarView.frame.maxX {
-            selectContactButton.frame.origin.x -= 1
-        }
-
+        let xOriginOffset = recipientBarView.bounds.maxX - selectContactButton.frame.size.width
+        selectContactButton.frame.origin.x = xOriginOffset - Floats.selectContactButtonXOriginDecrement
         selectContactButton.center.y = (toLabel ?? recipientBarView).center.y
     }
 
@@ -389,5 +381,3 @@ final class RecipientBarLayoutService {
         }
     }
 }
-
-// swiftlint:enable type_body_length
