@@ -261,11 +261,20 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
 
     private struct State {
         var avSpeechSynthesizer: AVSpeechSynthesizer?
+        var bufferCount = 0
         var continuation: CheckedContinuation<URL, Error>?
         var gracePeriodTimeout: Timeout?
         var output: AVAudioFile?
         var preservesOutputDirectory = false
         var timeout: Timeout?
+        var writeStage = WriteStage.queued
+    }
+
+    private enum WriteStage: String {
+        case queued
+        case creatingSynthesizer
+        case startingWrite
+        case awaitingBuffers
     }
 
     // MARK: - Dependencies
@@ -290,6 +299,25 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
     /// which is `Sendable`; the claim is made explicitly here.
     @UncheckedLockIsolated private var state = State()
 
+    // MARK: - Computed Properties
+
+    private var timeoutUserInfo: [String: Any] {
+        let (bufferCount, writeStage) = $state.withValue {
+            ($0.bufferCount, $0.writeStage)
+        }
+
+        // The write stage and buffer count locate a stall: in the
+        // synthesizer's creation, in the write call itself, or in
+        // the delivery of its buffers.
+        return [
+            "BufferCount": String(bufferCount),
+            "VoiceIdentifier": utterance.voice?.identifier ?? "nil",
+            "VoiceLanguage": utterance.voice?.language ?? "nil",
+            "VoiceQuality": utterance.voice.map { String($0.quality.rawValue) } ?? "nil",
+            "WriteStage": writeStage.rawValue,
+        ]
+    }
+
     // MARK: - Init
 
     init(
@@ -311,21 +339,28 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
                 state.continuation = continuation
                 state.timeout = Timeout(after: .seconds(10)) { [weak self] in
                     guard let self else { return }
-                    complete(throwing: .timedOut(
+                    complete(throwing: Exception.timedOut(
                         metadata: .init(sender: self)
-                    ))
+                    ).appending(userInfo: timeoutUserInfo))
                 }
             }
 
             // Initiating the write on a dedicated queue keeps a stalled TTS daemon
             // from wedging a cooperative-pool thread.
             Self.writeQueue.async { [self] in
+                $state.withValue { $0.writeStage = .creatingSynthesizer }
+
                 let avSpeechSynthesizer = AVSpeechSynthesizer()
-                $state.withValue { $0.avSpeechSynthesizer = avSpeechSynthesizer }
+                $state.withValue { state in
+                    state.avSpeechSynthesizer = avSpeechSynthesizer
+                    state.writeStage = .startingWrite
+                }
 
                 avSpeechSynthesizer.write(utterance) { [weak self] buffer in
                     self?.handle(buffer)
                 }
+
+                $state.withValue { $0.writeStage = .awaitingBuffers }
             }
         }
     }
@@ -384,6 +419,7 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
 
         let writeError: Error? = $state.withValue { state in
             guard state.continuation != nil else { return nil }
+            state.bufferCount += 1
 
             do {
                 if state.output == nil {
