@@ -34,6 +34,10 @@ extension AppConstants.CGFloats {
             static let chatPageMessageSeparatorAttributedDateStringYesterdayComparator: CGFloat = -86400
         }
 
+        enum MessageContentCell {
+            static let timestampLabelLeadingPadding: CGFloat = 10
+        }
+
         enum NSAttributedString {
             static let messageCellStringParagraphLineSpacing: CGFloat = 1.25
             static let messageCellStringSystemFontSize: CGFloat = 18

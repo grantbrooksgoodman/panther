@@ -17,12 +17,14 @@ import AppSubsystem
 /// The service that handles conversation cell interactions requiring presentation or session
 /// work.
 ///
-/// ``ConversationCellReducer`` delegates to this service for blocking, reporting, deletion
-/// confirmation, and user info presentation.
+/// ``ConversationCellReducer`` delegates to this service for chat
+/// page presentation, blocking, reporting, deletion confirmation,
+/// and user info presentation.
 struct ConversationCellViewService {
     // MARK: - Dependencies
 
     @Dependency(\.build) private var build: Build
+    @Dependency(\.chatPageViewService) private var chatPageViewService: ChatPageViewService
     @Dependency(\.clientSession.entity.moderation) private var moderationSession: ModerationSessionService
     @Dependency(\.navigation) private var navigation: Navigation
     @Dependency(\.commonServices.regionDetail) private var regionDetailService: RegionDetailService
@@ -41,6 +43,39 @@ struct ConversationCellViewService {
         try await moderationSession.blockUsers(
             inConversation: conversation
         )
+    }
+
+    @MainActor
+    func cellTapped(
+        _ conversation: Conversation,
+        focusedMessageID: String?
+    ) {
+        guard focusedMessageID != nil || !isPresenting(conversation) else { return }
+        chatPageViewService.dismissPage {
+            navigation.navigate(to: .userContent(.stack([.chat(
+                conversation,
+                focusedMessageID: focusedMessageID
+            )])))
+        }
+    }
+
+    @MainActor
+    func deleteConversationReturned() {
+        RuntimeStorage.remove(.shouldNotifyOfConversationAvailability)
+    }
+
+    @MainActor
+    func dismissChatPage(for conversation: Conversation) {
+        guard isPresenting(conversation) else { return }
+
+        // The conversation may leave the store before
+        // its chat page relinquishes it as current.
+        RuntimeStorage.store(
+            false,
+            as: .shouldNotifyOfConversationAvailability
+        )
+
+        navigation.navigate(to: .userContent(.stack([])))
     }
 
     /// Presents the deletion confirmation action sheet for a conversation.
@@ -147,5 +182,16 @@ struct ConversationCellViewService {
         try await moderationSession.reportUsers(
             inConversation: conversation
         )
+    }
+
+    // MARK: - Auxiliary
+
+    @MainActor
+    private func isPresenting(_ conversation: Conversation) -> Bool {
+        guard case let .chat(
+            presentedConversation,
+            focusedMessageID: _
+        ) = navigation.state.userContent.stack.last else { return false }
+        return presentedConversation.id.key == conversation.id.key
     }
 }

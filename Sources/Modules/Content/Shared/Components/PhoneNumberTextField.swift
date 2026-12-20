@@ -65,6 +65,7 @@ struct PhoneNumberTextField: View {
     var body: some View {
         GenericTextField(
             $text,
+            contentType: .telephoneNumber,
             keyboardType: .phonePad,
             placeholderText: (services.phoneNumber.exampleNationalNumberString(for: regionCode), nil)
         )

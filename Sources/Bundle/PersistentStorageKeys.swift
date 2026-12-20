@@ -77,6 +77,12 @@ extension PersistentStorageKey {
         .init(key.rawValue)
     }
 
+    static func inputBarService(
+        _ key: InputBarServiceStorageKey
+    ) -> PersistentStorageKey {
+        .init(key.rawValue)
+    }
+
     static func messageRetranslationService(
         _ key: MessageRetranslationServiceStorageKey
     ) -> PersistentStorageKey {

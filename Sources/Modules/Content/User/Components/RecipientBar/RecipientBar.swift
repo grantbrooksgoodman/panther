@@ -21,6 +21,7 @@ final class RecipientBar: UIView {
     private let service: RecipientBarService
 
     private var didRunLayoutSubviewsEffect = false
+    private var laidOutWidth: CGFloat?
 
     // MARK: - Init
 
@@ -42,9 +43,21 @@ final class RecipientBar: UIView {
     // MARK: - Layout Subviews
 
     /// Lays out the bar's subviews through the service's layout, running the service's
-    /// one-time layout effect on the first pass.
+    /// one-time layout effect on the first pass. When the bar's
+    /// width changes, the selected-contact views are laid out
+    /// across its rows anew.
     override func layoutSubviews() {
         service.layout.layoutSubviews()
+
+        // The text field is trimmed to clear the
+        // select-contact button by a further pass.
+        if let laidOutWidth,
+           laidOutWidth != bounds.width {
+            service.contactSelectionUI.layoutContactViews()
+            service.layout.layoutSubviews()
+        }
+
+        laidOutWidth = bounds.width
 
         guard !didRunLayoutSubviewsEffect else { return }
         service.onLayoutSubviews()

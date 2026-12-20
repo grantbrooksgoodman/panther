@@ -51,6 +51,10 @@ extension PersistentStorageKey {
         case lastContactSyncDate
     }
 
+    enum InputBarServiceStorageKey: String {
+        case inputTextDrafts
+    }
+
     /// The persistent storage keys scoped to ``MessageRetranslationService``.
     enum MessageRetranslationServiceStorageKey: String {
         case retranslatedMessageIDs

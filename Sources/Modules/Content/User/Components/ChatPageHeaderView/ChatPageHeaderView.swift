@@ -17,8 +17,11 @@ import ComponentKit
 /// The header displayed at the top of the chat page.
 ///
 /// Use ``ChatPageHeaderView`` to show the current conversation's avatar and title with a back
-/// button and a chat info button. The header reloads automatically when the session store
-/// reports a change affecting the current conversation.
+/// button and a chat info button. In a horizontally regular
+/// environment, a button that hides or shows the conversations
+/// page replaces the back button. The header reloads
+/// automatically when the session store reports a change
+/// affecting the current conversation.
 struct ChatPageHeaderView: View {
     // MARK: - Constants Accessors
 
@@ -28,7 +31,18 @@ struct ChatPageHeaderView: View {
 
     // MARK: - Properties
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
+    @State private var topEdgeDistance = Floats.minimumTopEdgeDistance
     @StateObject private var viewModel: ViewModel<ChatPageHeaderReducer>
+
+    // MARK: - Computed Properties
+
+    private var contentViewTopPadding: CGFloat {
+        max(
+            0,
+            Floats.minimumTopEdgeDistance - topEdgeDistance
+        )
+    }
 
     // MARK: - Init
 
@@ -54,9 +68,11 @@ struct ChatPageHeaderView: View {
     /// The content and behavior of the view.
     var body: some View {
         contentView
+            .padding(.top, contentViewTopPadding)
             .padding(.vertical, Floats.contentViewVerticalPadding)
             .frame(maxWidth: .infinity)
             .background { backgroundView }
+            .background { topEdgeDistanceReader }
             .id(viewModel.viewID)
     }
 
@@ -97,7 +113,14 @@ struct ChatPageHeaderView: View {
                 chatInfoButton
 
                 HStack {
-                    backButton
+                    // The conversations page is presented
+                    // beside the chat page at regular width.
+                    if horizontalSizeClass == .regular {
+                        conversationsPageButton
+                    } else {
+                        backButton
+                    }
+
                     Spacer()
                 }
                 .padding(
@@ -111,27 +134,9 @@ struct ChatPageHeaderView: View {
     // MARK: - Back Button
 
     private var backButton: some View {
-        Button {
+        leadingButton(symbolName: Strings.backButtonImageSystemName) {
             viewModel.send(.backButtonTapped)
-        } label: {
-            Components.symbol(
-                Strings.backButtonImageSystemName,
-                weight: .medium,
-                usesIntrinsicSize: false
-            )
-            .frame(
-                width: Floats.backButtonSymbolFrameSize,
-                height: Floats.backButtonSymbolFrameSize
-            )
         }
-        .frame(
-            width: Floats.backButtonFrameSize,
-            height: Floats.backButtonFrameSize
-        )
-        .glassEffect(
-            padding: Floats.backButtonGlassEffectPadding,
-            shape: .circle
-        )
     }
 
     // MARK: - Chat Info Button
@@ -190,5 +195,56 @@ struct ChatPageHeaderView: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Conversations Page Button
+
+    private var conversationsPageButton: some View {
+        leadingButton(symbolName: Strings.conversationsPageButtonImageSystemName) {
+            viewModel.send(.conversationsPageButtonTapped)
+        }
+    }
+
+    // MARK: - Top Edge Distance Reader
+
+    private var topEdgeDistanceReader: some View {
+        GeometryReader { proxy in
+            Color.clear
+                .onChange(
+                    of: proxy.frame(in: .global).minY,
+                    initial: true
+                ) { _, newValue in
+                    topEdgeDistance = newValue
+                }
+        }
+    }
+
+    // MARK: - Auxiliary
+
+    private func leadingButton(
+        symbolName: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            action()
+        } label: {
+            Components.symbol(
+                symbolName,
+                weight: .medium,
+                usesIntrinsicSize: false
+            )
+            .frame(
+                width: Floats.backButtonSymbolFrameSize,
+                height: Floats.backButtonSymbolFrameSize
+            )
+        }
+        .frame(
+            width: Floats.backButtonFrameSize,
+            height: Floats.backButtonFrameSize
+        )
+        .glassEffect(
+            padding: Floats.backButtonGlassEffectPadding,
+            shape: .circle
+        )
     }
 }

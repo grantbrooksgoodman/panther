@@ -36,6 +36,7 @@ extension AppConstants.CGFloats {
         static let backgroundViewHeightIncrement: CGFloat = 28
 
         static let contentViewVerticalPadding: CGFloat = 4
+        static let minimumTopEdgeDistance: CGFloat = 32
 
         /* MARK: Computed Properties */
 
@@ -62,5 +63,6 @@ extension AppConstants.Strings {
     enum ChatPageHeaderView { // swiftlint:disable:next identifier_name
         static let avatarViewNameLabelChevronSymbolImageSystemName = "chevron.compact.right"
         static let backButtonImageSystemName = "chevron.backward"
+        static let conversationsPageButtonImageSystemName = "sidebar.leading"
     }
 }

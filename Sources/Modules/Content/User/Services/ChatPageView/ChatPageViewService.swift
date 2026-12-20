@@ -11,6 +11,7 @@
 /* Native */
 import AVFAudio
 import Foundation
+import SwiftUI
 import UIKit
 
 /* Proprietary */
@@ -37,11 +38,15 @@ import MessageKit
 ///
 /// - Important: The service ignores lifecycle events that occur while a media preview or picker
 ///   is presented over the page; those events reflect the page being covered and uncovered, not
-///   presented and dismissed.
+///   presented and dismissed. The service likewise ignores
+///   lifecycle events that occur while the page is relocated
+///   between the navigation stack and its own column; the same
+///   view controller remains presented throughout.
 ///
 /// - Note: The sub-service properties are `nil` until
-///   ``instantiateViewController(_:configuration:)`` first runs; each call replaces them with
-///   instances bound to the new view controller.
+///   ``instantiateViewController(_:configuration:)`` first runs;
+///   each call that creates a view controller replaces them with
+///   instances bound to it.
 @MainActor
 final class ChatPageViewService {
     // MARK: - Constants Accessors
@@ -49,6 +54,15 @@ final class ChatPageViewService {
     private typealias Colors = AppConstants.Colors.ChatPageViewService
     private typealias Floats = AppConstants.CGFloats.ChatPageViewService
     private typealias Strings = AppConstants.Strings.ChatPageViewService
+
+    // MARK: - Types
+
+    private struct SuspendedPage {
+        /* MARK: Properties */
+
+        let conversationIDKey: String
+        let snapshot: UIImage?
+    }
 
     // MARK: - Dependencies
 
@@ -59,6 +73,7 @@ final class ChatPageViewService {
     @Dependency(\.chatPageViewControllerFactory) private var chatPageViewControllerFactory: ChatPageViewControllerFactory
     @Dependency(\.clientSession) private var clientSession: ClientSession
     @Dependency(\.messageDeliveryService) private var messageDeliveryService: MessageDeliveryService
+    @Dependency(\.navigation) private var navigation: Navigation
     @Dependency(\.commonServices) private var services: CommonServices
     @Dependency(\.uiApplication) private var uiApplication: UIApplication
 
@@ -108,13 +123,45 @@ final class ChatPageViewService {
     private(set) var typingIndicator: TypingIndicatorService?
 
     private var configuration: ChatPageView.Configuration = .default
+    private var hasViewControllerAppeared = false
+    private var isRelocatingViewController = false
+    private var isRelocatingWithConversationsPageHidden = false
+    private var isResumingSuspendedPage = false
     @SharedEvent(\.messageOutboxDidChange) private var messageOutboxDidChange
     private var outboxChangeTask: Task<Void, Never>?
+    private var relocatedStack: [UserContentNavigatorState.SeguePaths] = []
     private var sessionStoreChangeTask: Task<Void, Never>?
     @SharedEvent(\.sessionStoreDidChange) private var sessionStoreDidChange
+    private var suspendedPage: SuspendedPage?
     private var viewController: ChatPageViewController?
 
     // MARK: - Computed Properties
+
+    var canShowConversationsPage: Bool {
+        let userContent = navigation.state.userContent
+        return userContent.isShowingColumns == true &&
+            userContent.isConversationsPageHidden
+    }
+
+    var suspendedPageSnapshot: UIImage? {
+        suspendedPage?.snapshot
+    }
+
+    private var fadesInViewController: Bool {
+        configuration == .default &&
+            isPresentedBesideConversationsPage &&
+            !isResumingSuspendedPage
+    }
+
+    private var isPresentedBesideConversationsPage: Bool {
+        viewController?
+            .traitCollection
+            .horizontalSizeClass == .regular
+    }
+
+    private var isViewControllerOnScreen: Bool {
+        viewController?.viewIfLoaded?.window != nil
+    }
 
     private var shouldRespondToViewLifecycleEvent: Bool {
         guard !chatInfoPageViewService.isPreviewingMedia,
@@ -134,6 +181,10 @@ final class ChatPageViewService {
     /// the sub-services for the new presentation, binding each to the view controller. For the
     /// new chat configuration, it also creates and installs the recipient bar.
     ///
+    /// While the page is being relocated, the method returns the
+    /// existing view controller for the given conversation
+    /// unchanged.
+    ///
     /// - Parameters:
     ///   - conversation: The conversation to display.
     ///   - configuration: The configuration to present the page in.
@@ -143,6 +194,25 @@ final class ChatPageViewService {
         _ conversation: Conversation,
         configuration: ChatPageView.Configuration
     ) -> MessagesViewController {
+        let currentConversationIDKey = clientSession
+            .entity
+            .conversation
+            .currentConversation?
+            .id
+            .key
+
+        if isRelocatingViewController,
+           let relocatedViewController = self.viewController,
+           configuration == .default,
+           self.configuration == .default,
+           currentConversationIDKey == conversation.id.key {
+            return relocatedViewController
+        }
+
+        hasViewControllerAppeared = false
+        isRelocatingViewController = false
+        relocatedStack = []
+
         clientSession.entity.conversation.resetMessageOffset()
         clientSession.entity.conversation.setCurrentConversation(conversation)
 
@@ -155,6 +225,13 @@ final class ChatPageViewService {
         self.configuration = configuration
         let viewController = chatPageViewControllerFactory.buildViewController()
         self.viewController = viewController
+
+        isResumingSuspendedPage = configuration == .default &&
+            suspendedPage?.conversationIDKey == conversation.id.key
+
+        if configuration == .default {
+            suspendedPage = nil
+        }
 
         let deliveryProgressIndicatorService = DeliveryProgressIndicatorService(viewController)
         deliveryProgressIndicator = deliveryProgressIndicatorService
@@ -173,6 +250,7 @@ final class ChatPageViewService {
         tapGestureRecognizer = .init(viewController)
         typingIndicator = .init(viewController)
 
+        viewController.maintainPositionOnInputBarHeightChanged = configuration.focusedMessageID != nil
         viewController.scrollsToLastItemOnKeyboardBeginsEditing = configuration.focusedMessageID == nil
         guard configuration == .newChat else { return viewController }
 
@@ -190,12 +268,15 @@ final class ChatPageViewService {
     /// This method disables user interaction until ``onViewDidAppear()`` completes, marks the
     /// chat page presented, and applies the appropriate background and navigation bar
     /// appearances. In the default configuration, it hides the input bar so it can fade in once
-    /// the page has appeared.
+    /// the page has appeared. A page presented beside the
+    /// conversations page is hidden likewise, unless it resumes a
+    /// suspended page.
     ///
     /// - Note: This method has no effect while a media preview or picker is presented over the
-    ///   page.
+    ///   page, or once the page has appeared.
     func onViewWillAppear() {
-        guard shouldRespondToViewLifecycleEvent else { return }
+        guard shouldRespondToViewLifecycleEvent,
+              !hasViewControllerAppeared else { return }
 
         Message.consentRequestMessageID = nil
         viewController?.view.isUserInteractionEnabled = false
@@ -210,7 +291,15 @@ final class ChatPageViewService {
 
         viewController?.messageInputBar.alpha = configuration == .default ? 0 : 1
 
-        guard configuration == .default else { return }
+        // A page presented beside the conversations page
+        // appears without a transition, so fades in instead.
+        // A resumed page replaces a snapshot of itself.
+        viewController?.view.alpha = fadesInViewController ? 0 : 1
+
+        // The conversations page's navigation bar remains
+        // visible while the page is presented beside it.
+        guard configuration == .default,
+              !isPresentedBesideConversationsPage else { return }
         NavigationBar.setAppearance(.chatPageView)
     }
 
@@ -225,15 +314,22 @@ final class ChatPageViewService {
     ///   presentation.
     /// - Configures the page's gesture recognizers, context menu interactions, and input bar,
     ///   reconfiguring the input bar whenever the connection status changes.
+    /// - Restores the conversation's input text draft.
     /// - In the default configuration, logs an analytics event, scrolls to the focused or latest
-    ///   message, and fades the input bar in.
+    ///   message, and fades the input bar in. When the page is
+    ///   presented beside the conversations page, the scroll to the
+    ///   latest message is not animated, and the page itself fades
+    ///   in unless it resumes a suspended page.
     /// - Updates read dates for unread messages and clears the user's typing indicator status.
     /// - Restores user interaction.
     ///
     /// - Note: This method has no effect while a media preview or picker is presented over the
-    ///   page.
+    ///   page, or once the page has appeared.
     func onViewDidAppear() {
-        guard shouldRespondToViewLifecycleEvent else { return }
+        guard shouldRespondToViewLifecycleEvent,
+              !hasViewControllerAppeared else { return }
+
+        hasViewControllerAppeared = true
         InteractivePopGestureRecognizer.setIsEnabled(true)
 
         guard configuration != .preview else {
@@ -296,26 +392,36 @@ final class ChatPageViewService {
         inputBarGestureRecognizer?.configureGestureRecognizers()
         tapGestureRecognizer?.configureGestureRecognizer()
 
+        inputBar?.restoreInputTextDraft()
         inputBar?.configureInputBar(forceUpdate: true)
-        inputBar?.toggleSendingUI(on: messageDeliveryService.isSendingMessage)
+        inputBar?.toggleSendingUI(
+            on: messageDeliveryService.isSendingMessage,
+            clearInputTextViewText: false
+        )
 
         if configuration == .default {
             services.analytics.logEvent(.accessChat)
             if let focusedMessageID = configuration.focusedMessageID {
                 viewController?.messagesCollectionView.scrollTo(messageID: focusedMessageID)
             } else {
-                viewController?.messagesCollectionView.scrollToLastItem()
+                // A page presented beside the conversations
+                // page appears without a transition to follow.
+                viewController?.messagesCollectionView.scrollToLastItem(
+                    animated: !isPresentedBesideConversationsPage
+                )
             }
 
             UIView.animate(
-                withDuration: Floats.inputBarAppearanceAnimationDuration,
-                delay: Floats.inputBarAppearanceAnimationDuration
+                withDuration: Floats.viewAppearanceAnimationDuration
             ) { [weak self] in
+                self?.viewController?.view.alpha = 1
                 self?.viewController?.messageInputBar.alpha = 1
             }
         }
 
-        services.connectionStatus.addEffectUponConnectionChanged(id: .configureInputBar) { [weak self] in
+        services.connectionStatus.addEffectUponConnectionChanged(
+            id: .configureInputBar
+        ) { [weak self] in
             self?.inputBar?.configureInputBar(forceUpdate: true)
         }
 
@@ -344,13 +450,15 @@ final class ChatPageViewService {
     /// context menu interactions to message cells.
     ///
     /// - Note: This method has no effect while a media preview or picker is presented over the
-    ///   page.
+    ///   page, or while the page is being relocated.
     func onViewWillDisappear() {
-        guard shouldRespondToViewLifecycleEvent else { return }
+        guard shouldRespondToViewLifecycleEvent,
+              !isRelocatingViewController else { return }
 
-        Message.consentRequestMessageID = nil
-        NavigationBar.setAppearance(.conversationsPageView)
-        contextMenu?.interaction.stopAddingContextMenuInteractionToVisibleCells()
+        // A disappearance that is canceled, such as an
+        // interactive pop, ends with the page appearing.
+        hasViewControllerAppeared = false
+        prepareForDisappearance()
     }
 
     /// Completes the page's disappearance.
@@ -361,72 +469,115 @@ final class ChatPageViewService {
     /// recording.
     ///
     /// The current conversation pointer is cleared only when the page is truly being dismissed –
-    /// not when it is covered by a sheet or preview.
+    /// not when it is covered by a sheet or preview. If a new page
+    /// is instantiated before the pointer is cleared, the pointer
+    /// and the message offset are left to the new page.
     ///
     /// - Note: This method has no effect while a media preview or picker is presented over the
-    ///   page.
+    ///   page. While the page is being relocated, it instead
+    ///   presents the page in the navigation stack the page is
+    ///   relocating to, if any.
     func onViewDidDisappear() {
+        guard !isRelocatingViewController else { return presentRelocatedPage() }
         guard shouldRespondToViewLifecycleEvent else { return }
+        completeDisappearance()
+    }
 
-        chatPageState.setIsPresented(false)
-        clientSession.sync.conversationObserver.stopObserving()
+    // MARK: - Dismiss Page
 
-        outboxChangeTask?.cancel()
-        outboxChangeTask = nil
+    func dismissPage(
+        then effect: @escaping @MainActor () -> Void
+    ) {
+        dismissPage(
+            suspending: false,
+            then: effect
+        )
+    }
 
-        sessionStoreChangeTask?.cancel()
-        sessionStoreChangeTask = nil
+    func discardSuspendedPage() {
+        suspendedPage = nil
 
-        contextMenu?.interaction.removeKeyboardWillShowObserver()
+        let userContent = navigation.state.userContent
+        guard !userContent.suspendedStack.isEmpty else { return }
+        navigation.navigate(to: .userContent(.stack(userContent.stack)))
+    }
 
-        Task(priority: .background) { @MainActor [weak self] in
-            guard let self else { return }
+    func resumePage() {
+        guard case let .chat(
+            suspendedConversation,
+            focusedMessageID: _
+        ) = navigation.state.userContent.suspendedStack.last else { return }
 
-            do throws(Exception) {
-                try await typingIndicator?.textViewDidChange(to: "")
-            } catch {
-                Logger.log(error)
-            }
-
-            // Clear the pointer only when the page is truly
-            // being dismissed – not when covered by a sheet
-            // or preview.
-            if !chatPageState.isPresented,
-               configuration != .preview {
-                // Flush any read receipts still pending from a session store
-                // change that arrived within the debounce window before the
-                // page was popped, which would otherwise be dropped when
-                // `handleChatPageStoreChange` bails on the cleared pointer.
-                do throws(Exception) {
-                    try await readReceipts?.updateReadDateForUnreadMessages()
-                } catch {
-                    Logger.log(error)
-                }
-
-                clientSession.entity.conversation.setCurrentConversation(nil)
-            }
-
-            clientSession.entity.conversation.resetMessageOffset()
+        // The conversation may have changed, or may no
+        // longer exist, since the page was suspended.
+        guard let conversation = clientSession.store.getConversation(
+            idKey: suspendedConversation.id.key
+        ) else {
+            return navigation.navigate(to: .userContent(.stack([])))
         }
 
-        alternateMessage?.restoreAllAlternateTextMessageIDs()
-        alternateMessage?.restoreAllAudioTranscriptionMessageIDs()
-
-        ConversationsPageView.reapplyNavigationBarItemGlassTintIfNeeded()
-        services.connectionStatus.removeEffect(.configureInputBar)
-
-        avSpeechSynthesizer.stopSpeakingIfNeeded()
-        audioMessagePlayback?.stopPlayback()
-
-        do {
-            try services.audio.recording.cancelRecording()
-        } catch {
-            guard !error.isEqual(to: .noAudioRecorderToStop) else { return }
-            Logger.log(
-                error,
-                with: .toastInPrerelease
-            )
+        dismissPage { [weak self] in
+            self?.navigation.navigate(to: .userContent(.stack([.chat(
+                conversation
+            )])))
         }
+    }
+
+    func suspendPage(
+        then effect: @escaping @MainActor () -> Void
+    ) {
+        dismissPage(
+            suspending: true,
+            then: effect
+        )
+    }
+
+    // MARK: - Relocate Page
+
+    func onContainerDismantled() {
+        // A page that a media preview or picker is
+        // presented over may not report disappearing.
+        guard isRelocatingViewController else { return }
+        presentRelocatedPage()
+    }
+
+    func onContainerViewDidAppear() {
+        guard isRelocatingViewController else { return }
+        isRelocatingViewController = false
+
+        // A media preview or picker presented over the
+        // page keeps its first responder and appearance.
+        guard shouldRespondToViewLifecycleEvent else { return }
+        viewController?.becomeFirstResponder()
+        NavigationBar.setAppearance(
+            isPresentedBesideConversationsPage ? .conversationsPageView : .chatPageView
+        )
+    }
+
+    func prepareToRelocatePage(
+        toNavigationStack isRelocatingToNavigationStack: Bool = false
+    ) {
+        guard viewController != nil,
+              configuration == .default else { return }
+        isRelocatingViewController = true
+
+        // A navigation stack presents the page only
+        // once the page's column is no longer presented.
+        guard isRelocatingToNavigationStack else { return }
+        let userContent = navigation.state.userContent
+
+        isRelocatingWithConversationsPageHidden = userContent.isConversationsPageHidden
+        relocatedStack = userContent.stack
+        navigation.navigate(to: .userContent(.stack([])))
+    }
+
+    // MARK: - Show Conversations Page
+
+    func showConversationsPage() {
+        guard canShowConversationsPage else { return }
+        navigation.navigate(to: .userContent(.conversationsPage(
+            isHidden: false
+        )))
     }
 
     // MARK: - UIScrollView
@@ -480,7 +631,8 @@ final class ChatPageViewService {
 
         if configuration == .newChat {
             NavigationBar.setAppearance(.newChatPageView)
-        } else if !uiApplication.isPresentingSheet {
+        } else if !uiApplication.isPresentingSheet,
+                  !isPresentedBesideConversationsPage {
             NavigationBar.setAppearance(.chatPageView)
         }
 
@@ -596,14 +748,138 @@ final class ChatPageViewService {
         }
     }
 
-    /// Sets the navigation title of the page's parent view controller.
+    /// Sets the navigation title of the view controller that hosts
+    /// the page's container.
     ///
-    /// This method has no effect when the view controller has no parent.
+    /// This method has no effect when the container has no parent.
     ///
     /// - Parameter navigationTitle: The title to display.
     func setNavigationTitle(_ navigationTitle: String) {
-        guard let parent = viewController?.parent else { return }
+        guard let parent = viewController?
+            .parent?
+            .parent else { return }
         parent.navigationItem.title = navigationTitle
+    }
+
+    private func completeDisappearance() {
+        let dismissedViewController = viewController
+        hasViewControllerAppeared = false
+        chatPageState.setIsPresented(false)
+        clientSession.sync.conversationObserver.stopObserving()
+
+        outboxChangeTask?.cancel()
+        outboxChangeTask = nil
+
+        sessionStoreChangeTask?.cancel()
+        sessionStoreChangeTask = nil
+
+        contextMenu?.interaction.removeKeyboardWillShowObserver()
+
+        Task(priority: .background) { @MainActor [weak self] in
+            guard let self else { return }
+
+            do throws(Exception) {
+                try await typingIndicator?.textViewDidChange(to: "")
+            } catch {
+                Logger.log(error)
+            }
+
+            // A page instantiated in the meantime
+            // owns the pointer and message offset.
+            guard viewController === dismissedViewController else { return }
+
+            // Clear the pointer only when the page is truly
+            // being dismissed – not when covered by a sheet
+            // or preview.
+            if !chatPageState.isPresented,
+               configuration != .preview {
+                // Flush any read receipts still pending from a session store
+                // change that arrived within the debounce window before the
+                // page was popped, which would otherwise be dropped when
+                // `handleChatPageStoreChange` bails on the cleared pointer.
+                do throws(Exception) {
+                    try await readReceipts?.updateReadDateForUnreadMessages()
+                } catch {
+                    Logger.log(error)
+                }
+
+                guard viewController === dismissedViewController else { return }
+                clientSession.entity.conversation.setCurrentConversation(nil)
+            }
+
+            clientSession.entity.conversation.resetMessageOffset()
+        }
+
+        alternateMessage?.restoreAllAlternateTextMessageIDs()
+        alternateMessage?.restoreAllAudioTranscriptionMessageIDs()
+
+        ConversationsPageView.reapplyNavigationBarItemGlassTintIfNeeded()
+        services.connectionStatus.removeEffect(.configureInputBar)
+
+        avSpeechSynthesizer.stopSpeakingIfNeeded()
+        audioMessagePlayback?.stopPlayback()
+
+        do {
+            try services.audio.recording.cancelRecording()
+        } catch {
+            guard !error.isEqual(to: .noAudioRecorderToStop) else { return }
+            Logger.log(
+                error,
+                with: .toastInPrerelease
+            )
+        }
+    }
+
+    private func dismissPage(
+        suspending isSuspending: Bool,
+        then effect: @escaping @MainActor () -> Void
+    ) {
+        let isPresentedInStack = !navigation
+            .state
+            .userContent
+            .stack
+            .isEmpty
+
+        // A page that is being dismissed remains on
+        // screen once the navigation stack is empty.
+        guard chatPageState.isPresented,
+              isPresentedInStack || isViewControllerOnScreen else {
+            return effect()
+        }
+
+        let conversationIDKey = viewController?
+            .currentConversation?
+            .id
+            .key
+
+        if isSuspending,
+           isPresentedInStack,
+           configuration == .default,
+           let conversationIDKey {
+            suspendedPage = .init(
+                conversationIDKey: conversationIDKey,
+                snapshot: makePageSnapshot()
+            )
+
+            navigation.navigate(to: .userContent(.suspend))
+        } else if isPresentedInStack {
+            navigation.navigate(to: .userContent(.stack([])))
+        }
+
+        chatPageState.addEffectUponIsPresented(
+            changedTo: false,
+            id: .pageDismissed
+        ) {
+            Task { @MainActor in
+                effect()
+            }
+        }
+
+        // The page's dismissal goes unreported while a
+        // media preview or picker is presented over it.
+        guard !shouldRespondToViewLifecycleEvent else { return }
+        prepareForDisappearance()
+        completeDisappearance()
     }
 
     private func loadMoreMessages(fromScrollToTop: Bool) {
@@ -622,6 +898,19 @@ final class ChatPageViewService {
                 at: .init(row: 0, section: 0),
                 at: .top,
                 animated: true
+            )
+        }
+    }
+
+    private func makePageSnapshot() -> UIImage? {
+        guard let view = viewController?
+            .navigationController?
+            .view else { return nil }
+
+        return UIGraphicsImageRenderer(bounds: view.bounds).image { _ in
+            view.drawHierarchy(
+                in: view.bounds,
+                afterScreenUpdates: false
             )
         }
     }
@@ -658,6 +947,35 @@ final class ChatPageViewService {
             }
         } else {
             action()
+        }
+    }
+
+    private func prepareForDisappearance() {
+        Message.consentRequestMessageID = nil
+        NavigationBar.setAppearance(.conversationsPageView)
+        contextMenu?.interaction.stopAddingContextMenuInteractionToVisibleCells()
+    }
+
+    private func presentRelocatedPage() {
+        guard !relocatedStack.isEmpty else { return }
+
+        let isConversationsPageHidden = isRelocatingWithConversationsPageHidden
+        let stack = relocatedStack
+        relocatedStack = []
+
+        Task { @MainActor [weak self] in
+            guard let self,
+                  navigation.state.userContent.stack.isEmpty else { return }
+
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+
+            withTransaction(transaction) {
+                self.navigation.navigate(to: .userContent(.stack(stack)))
+                self.navigation.navigate(to: .userContent(.conversationsPage(
+                    isHidden: isConversationsPageHidden
+                )))
+            }
         }
     }
 

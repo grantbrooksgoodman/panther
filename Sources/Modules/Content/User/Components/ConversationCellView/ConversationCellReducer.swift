@@ -39,7 +39,6 @@ struct ConversationCellReducer: Reducer {
     // MARK: - Dependencies
 
     @Dependency(\.commonServices.analytics) private var analyticsService: AnalyticsService
-    @Dependency(\.navigation) private var navigation: Navigation
     @Dependency(\.conversationCellViewService) private var viewService: ConversationCellViewService
 
     // MARK: - Properties
@@ -100,7 +99,9 @@ struct ConversationCellReducer: Reducer {
         case deleteConversationReturned(Exception?)
 
         /// An action that indicates the deletion action sheet was dismissed, carrying whether
-        /// the user canceled. Deletes the conversation unless canceled.
+        /// the user canceled. Unless canceled, dismisses the
+        /// conversation's chat page if it is presented, then deletes
+        /// the conversation.
         case deletionActionSheetDismissed(cancelled: Bool)
     }
 
@@ -255,16 +256,10 @@ struct ConversationCellReducer: Reducer {
             }
 
         case .cellTapped:
-            guard !state.searchQuery.isBlank,
-                  let focusedMessageID = state.focusedMessageID else {
-                navigation.navigate(to: .userContent(.push(.chat(state.conversation))))
-                return .none
-            }
-
-            navigation.navigate(to: .userContent(.push(.chat(
+            viewService.cellTapped(
                 state.conversation,
-                focusedMessageID: focusedMessageID
-            ))))
+                focusedMessageID: state.searchQuery.isBlank ? nil : state.focusedMessageID
+            )
 
         case .deleteConversationButtonTapped:
             let title = state.cellViewData.titleLabelText
@@ -274,6 +269,7 @@ struct ConversationCellReducer: Reducer {
             }
 
         case let .deleteConversationReturned(exception):
+            viewService.deleteConversationReturned()
             guard let exception else {
                 analyticsService.logEvent(.deleteConversation)
                 return .none
@@ -288,6 +284,8 @@ struct ConversationCellReducer: Reducer {
             guard !cancelled else { return .none }
 
             let conversation = state.conversation
+            viewService.dismissChatPage(for: conversation)
+
             return .task {
                 @Dependency(\.clientSession.entity.conversation) var conversationSession: ConversationSessionService
                 do throws(Exception) {

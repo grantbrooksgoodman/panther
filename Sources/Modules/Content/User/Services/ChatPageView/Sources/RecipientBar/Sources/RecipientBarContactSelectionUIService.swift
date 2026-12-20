@@ -249,6 +249,63 @@ final class RecipientBarContactSelectionUIService {
         }
     }
 
+    // MARK: - Contact View Layout
+
+    func layoutContactViews() {
+        guard let configService = chatPageViewService.recipientBar?.config,
+              let recipientBarView = chatPageViewService.recipientBar?.layout.recipientBarView,
+              let toLabel = chatPageViewService.recipientBar?.layout.toLabel else { return }
+
+        let maximumLabelWidth = recipientBarView.frame.width / Floats.contactViewMaximumWidthDivisor
+        let orderedContactViews = selectedContactPairs.compactMap { contactPair in
+            contactViews.first { $0.identifier == contactPair.contact.encodedHash }
+        }
+
+        let previousHeight = recipientBarView.frame.height
+        var previousContactView: UIView?
+        var sublevel = 1
+
+        for contactView in orderedContactViews {
+            if let contactLabel = contactView.firstSubview(for: Strings.contactLabelSemanticTag) as? UILabel {
+                contactLabel.frame.size.width = min(
+                    contactLabel.intrinsicContentSize.width,
+                    maximumLabelWidth
+                )
+
+                contactView.frame.size.width = contactLabel.frame.width + Floats.contactViewWidthIncrement
+                contactLabel.center = .init(x: contactView.bounds.midX, y: contactView.bounds.midY)
+            }
+
+            contactView.frame.origin.x = toLabel.frame.maxX + Floats.contactViewXOriginIncrement
+            contactView.center.y = toLabel.center.y
+
+            if let previousContactView {
+                let minX = previousContactView.frame.maxX + Floats.adjacentViewSpacing
+                let maxX = recipientBarView.frame.maxX - Floats.recipientBarMaxXDecrement
+
+                if minX + contactView.frame.width >= maxX {
+                    contactView.frame.origin.y = previousContactView.frame.maxY + Floats.adjacentViewSpacing
+                    sublevel += 1
+                } else {
+                    contactView.frame.origin.x = minX
+                    contactView.frame.origin.y = previousContactView.frame.origin.y
+                }
+            }
+
+            previousContactView = contactView
+        }
+
+        configService.reconfigureRecipientBar(forSublevel: sublevel)
+        configService.reconfigureTextField(relativeTo: previousContactView ?? toLabel)
+
+        // The message list and the contact suggestions
+        // table begin below the recipient bar.
+        let heightChange = recipientBarView.frame.height - previousHeight
+        viewController.messagesCollectionView.contentInset.top += heightChange
+        viewController.messagesCollectionView.verticalScrollIndicatorInsets.top += heightChange
+        chatPageViewService.recipientBar?.layout.tableView?.frame.origin.y = recipientBarView.frame.maxY
+    }
+
     // MARK: - Label Representation
 
     /// Shows or hides the recipient bar's label representation.

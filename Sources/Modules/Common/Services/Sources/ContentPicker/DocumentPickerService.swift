@@ -77,7 +77,7 @@ final class DocumentPickerService: NSObject, UIDocumentPickerDelegate {
         controller.dismiss(animated: true)
 
         guard let firstURL = urls.first else { return _onDismiss = nil }
-        timeout = .init(after: .seconds(1)) {
+        timeout = .init(after: .seconds(1)) { [weak self] in
             Task { @MainActor [weak self] in
                 self?.core.hud.showProgress(isModal: true)
             }

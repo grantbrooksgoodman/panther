@@ -261,11 +261,22 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
 
     private struct State {
         var avSpeechSynthesizer: AVSpeechSynthesizer?
+        var bufferCount = 0
         var continuation: CheckedContinuation<URL, Error>?
         var gracePeriodTimeout: Timeout?
+        var idleTimeout: Timeout?
+        var lastBufferDate: Date?
         var output: AVAudioFile?
         var preservesOutputDirectory = false
         var timeout: Timeout?
+        var writeStage = WriteStage.queued
+    }
+
+    private enum WriteStage: String {
+        case queued
+        case creatingSynthesizer
+        case startingWrite
+        case awaitingBuffers
     }
 
     // MARK: - Dependencies
@@ -275,6 +286,7 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
     // MARK: - Properties
 
     private static let activeWriteSessionCount = LockIsolated(0)
+    private static let bufferIdleInterval: TimeInterval = 1
     private static let retainedSessions = LockIsolated([UUID: TextToSpeechSynthesisSession]())
     private static let writeQueue = DispatchQueue(
         label: "us.neotechnica.panther.tts-write",
@@ -289,6 +301,25 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
     /// `State` holds an `AVSpeechSynthesizer` and an `AVAudioFile`, neither of
     /// which is `Sendable`; the claim is made explicitly here.
     @UncheckedLockIsolated private var state = State()
+
+    // MARK: - Computed Properties
+
+    private var timeoutUserInfo: [String: Any] {
+        let (bufferCount, writeStage) = $state.withValue {
+            ($0.bufferCount, $0.writeStage)
+        }
+
+        // The write stage and buffer count locate a stall: in the
+        // synthesizer's creation, in the write call itself, or in
+        // the delivery of its buffers.
+        return [
+            "BufferCount": String(bufferCount),
+            "VoiceIdentifier": utterance.voice?.identifier ?? "nil",
+            "VoiceLanguage": utterance.voice?.language ?? "nil",
+            "VoiceQuality": utterance.voice.map { String($0.quality.rawValue) } ?? "nil",
+            "WriteStage": writeStage.rawValue,
+        ]
+    }
 
     // MARK: - Init
 
@@ -311,21 +342,28 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
                 state.continuation = continuation
                 state.timeout = Timeout(after: .seconds(10)) { [weak self] in
                     guard let self else { return }
-                    complete(throwing: .timedOut(
+                    complete(throwing: Exception.timedOut(
                         metadata: .init(sender: self)
-                    ))
+                    ).appending(userInfo: timeoutUserInfo))
                 }
             }
 
             // Initiating the write on a dedicated queue keeps a stalled TTS daemon
             // from wedging a cooperative-pool thread.
-            Self.writeQueue.async {
-                let avSpeechSynthesizer = AVSpeechSynthesizer()
-                self.$state.withValue { $0.avSpeechSynthesizer = avSpeechSynthesizer }
+            Self.writeQueue.async { [self] in
+                $state.withValue { $0.writeStage = .creatingSynthesizer }
 
-                avSpeechSynthesizer.write(self.utterance) { [weak self] buffer in
+                let avSpeechSynthesizer = AVSpeechSynthesizer()
+                $state.withValue { state in
+                    state.avSpeechSynthesizer = avSpeechSynthesizer
+                    state.writeStage = .startingWrite
+                }
+
+                avSpeechSynthesizer.write(utterance) { [weak self] buffer in
                     self?.handle(buffer)
                 }
+
+                $state.withValue { $0.writeStage = .awaitingBuffers }
             }
         }
     }
@@ -355,6 +393,8 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
 
     private func complete(throwing exception: Exception) {
         let continuation: CheckedContinuation<URL, Error>? = $state.withValue { state in
+            state.idleTimeout?.cancel()
+            state.idleTimeout = nil
             state.timeout?.cancel()
             state.timeout = nil
 
@@ -384,6 +424,7 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
 
         let writeError: Error? = $state.withValue { state in
             guard state.continuation != nil else { return nil }
+            state.bufferCount += 1
 
             do {
                 if state.output == nil {
@@ -401,6 +442,11 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
                 }
 
                 try state.output?.write(from: pcmBuffer)
+                state.lastBufferDate = .now
+                if state.idleTimeout == nil {
+                    state.idleTimeout = makeIdleTimeout(after: .seconds(Self.bufferIdleInterval))
+                }
+
                 return nil
             } catch {
                 return error
@@ -414,8 +460,32 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
         ))
     }
 
+    private func handleIdleTimeout() {
+        let bufferCount: Int? = $state.withValue { state in
+            state.idleTimeout = nil
+            guard state.continuation != nil,
+                  let lastBufferDate = state.lastBufferDate else { return nil }
+
+            let remainingInterval = Self.bufferIdleInterval - Date.now.timeIntervalSince(lastBufferDate)
+            guard remainingInterval > 0 else { return state.bufferCount }
+
+            state.idleTimeout = makeIdleTimeout(after: .seconds(remainingInterval))
+            return nil
+        }
+
+        guard let bufferCount else { return }
+        Logger.log(
+            "Completing synthesis without terminal buffer after \(bufferCount) buffers.",
+            sender: self
+        )
+
+        handleTerminalBuffer()
+    }
+
     private func handleTerminalBuffer() {
         let (continuation, didGenerateOutput): (CheckedContinuation<URL, Error>?, Bool) = $state.withValue { state in
+            state.idleTimeout?.cancel()
+            state.idleTimeout = nil
             state.timeout?.cancel()
             state.timeout = nil
 
@@ -440,6 +510,15 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
 
         retainForGracePeriod(preservingOutputDirectory: true)
         continuation.resume(returning: outputFileURL)
+    }
+
+    private func makeIdleTimeout(after duration: Duration) -> Timeout {
+        // Some voices never deliver the zero-length buffer that
+        // marks the end of a write; a lull in buffers after the
+        // first one arrives is treated as that marker instead.
+        Timeout(after: duration) { [weak self] in
+            self?.handleIdleTimeout()
+        }
     }
 
     private func releaseFromRetentionRegistry() {

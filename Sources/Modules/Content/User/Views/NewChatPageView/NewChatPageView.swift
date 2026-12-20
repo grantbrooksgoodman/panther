@@ -105,11 +105,15 @@ struct NewChatPageView: View {
                             }
                         }
 
-                    Rectangle()
-                        .fill(.bar)
-                        .frame(height: NavigationBar.height + Floats.navigationBarHeightIncrement)
-                        .ignoresSafeArea(edges: .top)
-                        .opacity(viewModel.navigationBarOpacity)
+                    // The navigation bar minimizes on iPhone
+                    // Duo, leaving its background behind.
+                    if !UIDevice.isDuoCompatible {
+                        Rectangle()
+                            .fill(.bar)
+                            .frame(height: NavigationBar.height + Floats.navigationBarHeightIncrement)
+                            .ignoresSafeArea(edges: .top)
+                            .opacity(viewModel.navigationBarOpacity)
+                    }
                 }
             }
             .background(ThemeService.isDarkModeActive ? Color.groupedContentBackground : .background)

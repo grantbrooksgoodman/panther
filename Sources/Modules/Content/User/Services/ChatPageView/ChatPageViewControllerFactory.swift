@@ -33,7 +33,6 @@ struct ChatPageViewControllerFactory {
     @Dependency(\.coreKit.ui) private var coreUI: CoreKit.UI
     @Dependency(\.inputBarConfigService) private var inputBarConfigService: InputBarConfigService
     @Dependency(\.chatPageViewService.inputBar) private var inputBarService: InputBarService?
-    @Dependency(\.uiApplication.mainScreen.bounds.width) private var screenWidth: CGFloat
 
     // MARK: - Build View Controller
 
@@ -186,12 +185,13 @@ struct ChatPageViewControllerFactory {
             frame: .init(
                 x: 0,
                 y: yOrigin,
-                width: screenWidth,
+                width: viewController.view.bounds.width,
                 height: Floats.viewFrameHeight
             )
         )
 
         deliveryProgressView.alpha = 0
+        deliveryProgressView.autoresizingMask = .flexibleWidth
         deliveryProgressView.progress = 0
         deliveryProgressView.progressTintColor = Application.isInPrevaricationMode ?
             UIColor(Colors.prevaricationModeProgressTint) :

@@ -132,6 +132,7 @@ final class UserTestingService: @unchecked Sendable {
                 randomPhrases = randomPhrases.unique
                 Logger.log(
                     "Added \(randomPhrases.count - initialCount) messages to random phrase catalog.",
+                    domain: .userTesting,
                     with: .toastInPrerelease(
                         style: .info,
                         isPersistent: false
@@ -141,6 +142,7 @@ final class UserTestingService: @unchecked Sendable {
             } catch {
                 Logger.log(
                     error,
+                    domain: .userTesting,
                     with: .toastInPrerelease
                 )
             }
@@ -184,6 +186,7 @@ final class UserTestingService: @unchecked Sendable {
                 let amountCreated = originalCount - count
                 Logger.log(
                     "Created \(amountCreated) of \(originalCount) new message\(amountCreated == 1 ? "" : "s").",
+                    domain: .userTesting,
                     with: .toastInPrerelease(
                         style: .warning,
                         isPersistent: true
@@ -206,6 +209,7 @@ final class UserTestingService: @unchecked Sendable {
         Task.delayed(by: .seconds(1)) { @MainActor in
             Logger.log(
                 "Created \(originalCount) new message\(originalCount == 1 ? "" : "s").",
+                domain: .userTesting,
                 with: .toastInPrerelease(
                     style: .success,
                     isPersistent: true
@@ -519,7 +523,10 @@ final class UserTestingService: @unchecked Sendable {
                     )
                 )
             } catch {
-                Logger.log(error)
+                Logger.log(
+                    error,
+                    domain: .userTesting
+                )
             }
         }
 
@@ -579,7 +586,10 @@ final class UserTestingService: @unchecked Sendable {
         do {
             return try await networking.database.getValues(at: NetworkPath.users.rawValue)
         } catch {
-            Logger.log(error)
+            Logger.log(
+                error,
+                domain: .userTesting
+            )
         }
 
         return nil
@@ -617,7 +627,8 @@ final class UserTestingService: @unchecked Sendable {
     private func setImage(for conversation: Conversation?) async {
         guard isOnProperEnvironment else {
             return Logger.log(
-                .environmentIntrusionDetected(metadata: .init(sender: self))
+                .environmentIntrusionDetected(metadata: .init(sender: self)),
+                domain: .userTesting
             )
         }
 
@@ -632,17 +643,21 @@ final class UserTestingService: @unchecked Sendable {
                 to: conversation.metadata.copyWith(imageData: imageData)
             )
         } catch {
-            Logger.log(.init(
-                error,
-                metadata: .init(sender: self)
-            ))
+            Logger.log(
+                Exception(
+                    error,
+                    metadata: .init(sender: self)
+                ),
+                domain: .userTesting
+            )
         }
     }
 
     private func setRandomTitle(for conversation: Conversation?) async {
         guard isOnProperEnvironment else {
             return Logger.log(
-                .environmentIntrusionDetected(metadata: .init(sender: self))
+                .environmentIntrusionDetected(metadata: .init(sender: self)),
+                domain: .userTesting
             )
         }
 
@@ -668,10 +683,13 @@ final class UserTestingService: @unchecked Sendable {
                 to: conversation.metadata.copyWith(name: randomTitle)
             )
         } catch {
-            Logger.log(.init(
-                error,
-                metadata: .init(sender: self)
-            ))
+            Logger.log(
+                Exception(
+                    error,
+                    metadata: .init(sender: self)
+                ),
+                domain: .userTesting
+            )
         }
     }
 }

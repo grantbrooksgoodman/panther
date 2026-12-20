@@ -200,8 +200,8 @@ final class ChatGPTService {
     // MARK: - Auxiliary
 
     private func enqueueReply(in conversation: Conversation) {
-        Task {
-            await replyCoalescer(conversation.id.key) { [weak self] in
+        Task { [weak self] in
+            await self?.replyCoalescer(conversation.id.key) { [weak self] in
                 await self?.reply(in: conversation)
             }
         }

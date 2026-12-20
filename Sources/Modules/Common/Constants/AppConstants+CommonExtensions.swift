@@ -16,6 +16,10 @@ import AppSubsystem
 
 extension AppConstants.CGFloats {
     enum CommonExtensions {
+        enum Application {
+            static let iPhoneDuoScreenAspectRatioMaximum: CGFloat = 1.6
+        }
+
         enum LanguageModelSession {
             static let submissionRetryCountMaximum: CGFloat = 5
             static let submissionRetryDelayMilliseconds: CGFloat = 1000
@@ -23,6 +27,16 @@ extension AppConstants.CGFloats {
 
         enum String {
             static let regionalIndicatorSymbolLetterABase: UInt32 = 0x1F1E6
+        }
+    }
+}
+
+// MARK: - String
+
+extension AppConstants.Strings {
+    enum CommonExtensions {
+        enum Application {
+            static let iPhoneDuoModelName = "iPhone19,4"
         }
     }
 }

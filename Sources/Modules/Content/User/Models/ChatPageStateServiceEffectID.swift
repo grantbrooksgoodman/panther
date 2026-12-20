@@ -29,5 +29,6 @@ struct ChatPageStateServiceEffectID: Hashable {
 extension ChatPageStateServiceEffectID {
     static let deeplinkToOtherChat: ChatPageStateServiceEffectID = .init("deeplinkToOtherChat")
     static let markConversationStale: ChatPageStateServiceEffectID = .init("markConversationStale")
+    static let pageDismissed: ChatPageStateServiceEffectID = .init("pageDismissed")
     static let updateAppearance: ChatPageStateServiceEffectID = .init("updateAppearance")
 }

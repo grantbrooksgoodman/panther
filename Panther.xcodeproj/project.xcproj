@@ -119,7 +119,7 @@
       "kind": "remote",
       "repository": "https://github.com/grantbrooksgoodman/networking",
       "version": {
-        "up-to-next-major-version": "33.0.10",
+        "branch": "duo",
       },
     },
   ],
@@ -235,6 +235,7 @@
                     { "path": "Persistent+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
                     { "path": "PersistentStorageKey+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
                     { "path": "String+CommonExtensions.swift", "encoding": "utf8", "target-membership": [ "Hello/compile-sources" ] },
+                    { "path": "UIDevice+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
                     { "path": "UIViewController+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
                     { "path": "UIStatusBarStyle+CommonExtensions.swift", "target-membership": [ "Hello/compile-sources" ] },
                     { "path": "LanguageModelSession+CommonExtensions.swift", "index": true, "target-membership": [ "Hello/compile-sources" ] },

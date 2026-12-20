@@ -43,17 +43,38 @@ struct UserContentContainerView: View {
 
     // MARK: - Dependencies
 
+    @Dependency(\.chatPageViewService) private var chatPageViewService: ChatPageViewService
     @ObservedDependency(\.navigation) private var navigation: Navigation
 
     // MARK: - Properties
 
     @State private var chatPageHeaderHeight = Floats.chatPageHeaderContentHeight
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
     @StateObject private var viewModel: ViewModel<UserContentContainerReducer>
+
+    // MARK: - Computed Properties
+
+    private var isConversationsPageHidden: Bool {
+        isShowingColumns && navigation
+            .state
+            .userContent
+            .isConversationsPageHidden
+    }
+
+    private var isShowingColumns: Bool {
+        navigation
+            .state
+            .userContent
+            .isShowingColumns ?? (horizontalSizeClass == .regular)
+    }
 
     // MARK: - Bindings
 
     private var navigationPathBinding: Binding<[UserContentNavigatorState.SeguePaths]> {
-        navigation.navigable(
+        // The chat page occupies its own column
+        // rather than the navigation stack.
+        guard !isShowingColumns else { return .constant([]) }
+        return navigation.navigable(
             \.userContent.stack,
             route: { .userContent(.stack($0)) }
         )
@@ -82,17 +103,66 @@ struct UserContentContainerView: View {
     // MARK: - View
 
     var body: some View {
-        NavigationStack(path: navigationPathBinding) {
-            ConversationsPageView(
-                .init(
-                    initialState: .init(),
-                    reducer: ConversationsPageReducer()
+        HStack(spacing: 0) {
+            NavigationStack(path: navigationPathBinding) {
+                ConversationsPageView(
+                    .init(
+                        initialState: .init(),
+                        reducer: ConversationsPageReducer()
+                    )
                 )
+                .navigationDestination(for: UserContentNavigatorState.SeguePaths.self) { destinationView(for: $0) }
+                .sheet(
+                    item: sheetBinding,
+                    onDismiss: { viewModel.send(.sheetDismissed) },
+                    content: { sheetView(for: $0) }
+                )
+            }
+            .frame(
+                width: isShowingColumns ? Floats.conversationsPageViewColumnWidth : nil
             )
-            .navigationDestination(for: UserContentNavigatorState.SeguePaths.self) { destinationView(for: $0) }
-            .sheet(item: sheetBinding) { sheetView(for: $0) }
+            // A hidden conversations page keeps its
+            // width, and lies beyond the leading edge.
+            .frame(
+                width: isConversationsPageHidden ? 0 : nil,
+                alignment: .trailing
+            )
+            .accessibilityHidden(isConversationsPageHidden)
+            .zIndex(1)
+
+            if isShowingColumns {
+                if !isConversationsPageHidden {
+                    Divider()
+                        .ignoresSafeArea()
+                        .zIndex(1)
+                }
+
+                // Swiping to reveal timestamps shifts the message
+                // list beneath the columns that precede it.
+                chatPageColumnView
+            }
         }
+        .animation(.default, value: isConversationsPageHidden)
         .interfaceStyle(Application.isInPrevaricationMode ? .light : ThemeService.currentTheme.style)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { _ in
+            viewModel.send(.widthChanged)
+        }
+        .onChange(
+            of: horizontalSizeClass,
+            initial: true
+        ) { _, newValue in
+            // The chat page changes column without
+            // animating out of the navigation stack.
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+
+            viewModel.send(
+                .columnVisibilityChanged(newValue == .regular),
+                transaction: transaction
+            )
+        }
     }
 
     // MARK: - Auxiliary
@@ -111,6 +181,24 @@ struct UserContentContainerView: View {
                 minWidth: Floats.chatInfoToolbarButtonFrameMinWidth,
                 minHeight: Floats.chatInfoToolbarButtonFrameMinHeight
             )
+        }
+    }
+
+    @ViewBuilder
+    private var chatPageColumnView: some View {
+        if let path = navigation.state.userContent.stack.last {
+            NavigationStack {
+                destinationView(for: path)
+            }
+            .id(path)
+        } else if !navigation.state.userContent.suspendedStack.isEmpty,
+                  let snapshot = chatPageViewService.suspendedPageSnapshot {
+            Image(uiImage: snapshot)
+                .resizable()
+                .ignoresSafeArea()
+        } else {
+            Color.background
+                .ignoresSafeArea()
         }
     }
 
