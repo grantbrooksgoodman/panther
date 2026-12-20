@@ -30,3 +30,13 @@ extension AppConstants.CGFloats {
         }
     }
 }
+
+// MARK: - String
+
+extension AppConstants.Strings {
+    enum CommonExtensions {
+        enum Application {
+            static let iPhoneDuoModelName = "iPhone19,4"
+        }
+    }
+}

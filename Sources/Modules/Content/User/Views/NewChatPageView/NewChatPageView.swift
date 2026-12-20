@@ -107,7 +107,7 @@ struct NewChatPageView: View {
 
                     // The navigation bar minimizes on iPhone
                     // Duo, leaving its background behind.
-                    if !Application.isRunningOnIPhoneDuo {
+                    if !UIDevice.isDuoCompatible {
                         Rectangle()
                             .fill(.bar)
                             .frame(height: NavigationBar.height + Floats.navigationBarHeightIncrement)

@@ -74,9 +74,6 @@ struct ChangeLanguagePageView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.groupedContentBackground)
-                .navigationTitle(
-                    viewModel.strings.value(for: .navigationTitle)
-                )
             }
         }
         .onFirstAppear {
