@@ -17,8 +17,10 @@ import ComponentKit
 /// The header displayed at the top of the chat page.
 ///
 /// Use ``ChatPageHeaderView`` to show the current conversation's avatar and title with a back
-/// button and a chat info button. The header reloads automatically when the session store
-/// reports a change affecting the current conversation.
+/// button and a chat info button. The header omits the back
+/// button in a horizontally regular environment. The header
+/// reloads automatically when the session store reports a change
+/// affecting the current conversation.
 struct ChatPageHeaderView: View {
     // MARK: - Constants Accessors
 
@@ -28,6 +30,7 @@ struct ChatPageHeaderView: View {
 
     // MARK: - Properties
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
     @StateObject private var viewModel: ViewModel<ChatPageHeaderReducer>
 
     // MARK: - Init
@@ -96,14 +99,18 @@ struct ChatPageHeaderView: View {
             ZStack(alignment: .top) {
                 chatInfoButton
 
-                HStack {
-                    backButton
-                    Spacer()
+                // The conversations page remains visible
+                // beside the chat page at regular width.
+                if horizontalSizeClass != .regular {
+                    HStack {
+                        backButton
+                        Spacer()
+                    }
+                    .padding(
+                        .horizontal,
+                        Floats.backButtonViewHorizontalPadding
+                    )
                 }
-                .padding(
-                    .horizontal,
-                    Floats.backButtonViewHorizontalPadding
-                )
             }
         }
     }

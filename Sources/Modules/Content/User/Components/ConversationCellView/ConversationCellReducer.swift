@@ -39,7 +39,6 @@ struct ConversationCellReducer: Reducer {
     // MARK: - Dependencies
 
     @Dependency(\.commonServices.analytics) private var analyticsService: AnalyticsService
-    @Dependency(\.navigation) private var navigation: Navigation
     @Dependency(\.conversationCellViewService) private var viewService: ConversationCellViewService
 
     // MARK: - Properties
@@ -66,8 +65,10 @@ struct ConversationCellReducer: Reducer {
         /// is active.
         case cellTapped
 
-        /// An action that indicates the user tapped the delete button. Presents the deletion
-        /// confirmation action sheet.
+        /// An action that indicates the user tapped the delete
+        /// button. Dismisses the conversation's chat page if it is
+        /// presented, then presents the deletion confirmation action
+        /// sheet.
         case deleteConversationButtonTapped
 
         /// An action that reloads the cell's view data, disregarding any cached value.
@@ -255,18 +256,14 @@ struct ConversationCellReducer: Reducer {
             }
 
         case .cellTapped:
-            guard !state.searchQuery.isBlank,
-                  let focusedMessageID = state.focusedMessageID else {
-                navigation.navigate(to: .userContent(.push(.chat(state.conversation))))
-                return .none
-            }
-
-            navigation.navigate(to: .userContent(.push(.chat(
+            viewService.cellTapped(
                 state.conversation,
-                focusedMessageID: focusedMessageID
-            ))))
+                focusedMessageID: state.searchQuery.isBlank ? nil : state.focusedMessageID
+            )
 
         case .deleteConversationButtonTapped:
+            viewService.dismissChatPage(for: state.conversation)
+
             let title = state.cellViewData.titleLabelText
             return .task {
                 let result = await viewService.presentDeletionActionSheet(title)

@@ -264,6 +264,14 @@ final class ConversationsPageViewService {
         }
     }
 
+    func presentSheet(
+        _ sheet: UserContentNavigatorState.SheetPaths
+    ) {
+        chatPageViewService.dismissPage { [weak self] in
+            self?.navigation.navigate(to: .userContent(.sheet(sheet)))
+        }
+    }
+
     /// Reloads conversation data in response to a pull-to-refresh.
     ///
     /// Successive refreshes rotate through three reload depths: a full reload, which force

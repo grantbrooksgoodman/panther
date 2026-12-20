@@ -59,6 +59,7 @@ final class ChatPageViewService {
     @Dependency(\.chatPageViewControllerFactory) private var chatPageViewControllerFactory: ChatPageViewControllerFactory
     @Dependency(\.clientSession) private var clientSession: ClientSession
     @Dependency(\.messageDeliveryService) private var messageDeliveryService: MessageDeliveryService
+    @Dependency(\.navigation) private var navigation: Navigation
     @Dependency(\.commonServices) private var services: CommonServices
     @Dependency(\.uiApplication) private var uiApplication: UIApplication
 
@@ -115,6 +116,16 @@ final class ChatPageViewService {
     private var viewController: ChatPageViewController?
 
     // MARK: - Computed Properties
+
+    private var isPresentedBesideConversationsPage: Bool {
+        viewController?
+            .traitCollection
+            .horizontalSizeClass == .regular
+    }
+
+    private var isViewControllerOnScreen: Bool {
+        viewController?.viewIfLoaded?.window != nil
+    }
 
     private var shouldRespondToViewLifecycleEvent: Bool {
         guard !chatInfoPageViewService.isPreviewingMedia,
@@ -210,7 +221,10 @@ final class ChatPageViewService {
 
         viewController?.messageInputBar.alpha = configuration == .default ? 0 : 1
 
-        guard configuration == .default else { return }
+        // The conversations page's navigation bar remains
+        // visible while the page is presented beside it.
+        guard configuration == .default,
+              !isPresentedBesideConversationsPage else { return }
         NavigationBar.setAppearance(.chatPageView)
     }
 
@@ -347,10 +361,7 @@ final class ChatPageViewService {
     ///   page.
     func onViewWillDisappear() {
         guard shouldRespondToViewLifecycleEvent else { return }
-
-        Message.consentRequestMessageID = nil
-        NavigationBar.setAppearance(.conversationsPageView)
-        contextMenu?.interaction.stopAddingContextMenuInteractionToVisibleCells()
+        prepareForDisappearance()
     }
 
     /// Completes the page's disappearance.
@@ -361,71 +372,51 @@ final class ChatPageViewService {
     /// recording.
     ///
     /// The current conversation pointer is cleared only when the page is truly being dismissed –
-    /// not when it is covered by a sheet or preview.
+    /// not when it is covered by a sheet or preview. If a new page
+    /// is instantiated before the pointer is cleared, the pointer
+    /// and the message offset are left to the new page.
     ///
     /// - Note: This method has no effect while a media preview or picker is presented over the
     ///   page.
     func onViewDidDisappear() {
         guard shouldRespondToViewLifecycleEvent else { return }
+        completeDisappearance()
+    }
 
-        chatPageState.setIsPresented(false)
-        clientSession.sync.conversationObserver.stopObserving()
+    // MARK: - Dismiss Page
 
-        outboxChangeTask?.cancel()
-        outboxChangeTask = nil
+    func dismissPage(
+        then effect: @escaping @MainActor () -> Void
+    ) {
+        let isPresentedInStack = !navigation
+            .state
+            .userContent
+            .stack
+            .isEmpty
 
-        sessionStoreChangeTask?.cancel()
-        sessionStoreChangeTask = nil
-
-        contextMenu?.interaction.removeKeyboardWillShowObserver()
-
-        Task(priority: .background) { @MainActor [weak self] in
-            guard let self else { return }
-
-            do throws(Exception) {
-                try await typingIndicator?.textViewDidChange(to: "")
-            } catch {
-                Logger.log(error)
-            }
-
-            // Clear the pointer only when the page is truly
-            // being dismissed – not when covered by a sheet
-            // or preview.
-            if !chatPageState.isPresented,
-               configuration != .preview {
-                // Flush any read receipts still pending from a session store
-                // change that arrived within the debounce window before the
-                // page was popped, which would otherwise be dropped when
-                // `handleChatPageStoreChange` bails on the cleared pointer.
-                do throws(Exception) {
-                    try await readReceipts?.updateReadDateForUnreadMessages()
-                } catch {
-                    Logger.log(error)
-                }
-
-                clientSession.entity.conversation.setCurrentConversation(nil)
-            }
-
-            clientSession.entity.conversation.resetMessageOffset()
+        // A page that is being dismissed remains on
+        // screen once the navigation stack is empty.
+        guard chatPageState.isPresented,
+              isPresentedInStack || isViewControllerOnScreen else {
+            return effect()
         }
 
-        alternateMessage?.restoreAllAlternateTextMessageIDs()
-        alternateMessage?.restoreAllAudioTranscriptionMessageIDs()
+        navigation.navigate(to: .userContent(.stack([])))
 
-        ConversationsPageView.reapplyNavigationBarItemGlassTintIfNeeded()
-        services.connectionStatus.removeEffect(.configureInputBar)
+        // The page's dismissal goes unreported while a
+        // media preview or picker is presented over it.
+        guard shouldRespondToViewLifecycleEvent else {
+            prepareForDisappearance()
+            return completeDisappearance()
+        }
 
-        avSpeechSynthesizer.stopSpeakingIfNeeded()
-        audioMessagePlayback?.stopPlayback()
-
-        do {
-            try services.audio.recording.cancelRecording()
-        } catch {
-            guard !error.isEqual(to: .noAudioRecorderToStop) else { return }
-            Logger.log(
-                error,
-                with: .toastInPrerelease
-            )
+        chatPageState.addEffectUponIsPresented(
+            changedTo: false,
+            id: .pageDismissed
+        ) {
+            Task { @MainActor in
+                effect()
+            }
         }
     }
 
@@ -480,7 +471,8 @@ final class ChatPageViewService {
 
         if configuration == .newChat {
             NavigationBar.setAppearance(.newChatPageView)
-        } else if !uiApplication.isPresentingSheet {
+        } else if !uiApplication.isPresentingSheet,
+                  !isPresentedBesideConversationsPage {
             NavigationBar.setAppearance(.chatPageView)
         }
 
@@ -606,6 +598,74 @@ final class ChatPageViewService {
         parent.navigationItem.title = navigationTitle
     }
 
+    private func completeDisappearance() {
+        let dismissedViewController = viewController
+        chatPageState.setIsPresented(false)
+        clientSession.sync.conversationObserver.stopObserving()
+
+        outboxChangeTask?.cancel()
+        outboxChangeTask = nil
+
+        sessionStoreChangeTask?.cancel()
+        sessionStoreChangeTask = nil
+
+        contextMenu?.interaction.removeKeyboardWillShowObserver()
+
+        Task(priority: .background) { @MainActor [weak self] in
+            guard let self else { return }
+
+            do throws(Exception) {
+                try await typingIndicator?.textViewDidChange(to: "")
+            } catch {
+                Logger.log(error)
+            }
+
+            // A page instantiated in the meantime
+            // owns the pointer and message offset.
+            guard viewController === dismissedViewController else { return }
+
+            // Clear the pointer only when the page is truly
+            // being dismissed – not when covered by a sheet
+            // or preview.
+            if !chatPageState.isPresented,
+               configuration != .preview {
+                // Flush any read receipts still pending from a session store
+                // change that arrived within the debounce window before the
+                // page was popped, which would otherwise be dropped when
+                // `handleChatPageStoreChange` bails on the cleared pointer.
+                do throws(Exception) {
+                    try await readReceipts?.updateReadDateForUnreadMessages()
+                } catch {
+                    Logger.log(error)
+                }
+
+                guard viewController === dismissedViewController else { return }
+                clientSession.entity.conversation.setCurrentConversation(nil)
+            }
+
+            clientSession.entity.conversation.resetMessageOffset()
+        }
+
+        alternateMessage?.restoreAllAlternateTextMessageIDs()
+        alternateMessage?.restoreAllAudioTranscriptionMessageIDs()
+
+        ConversationsPageView.reapplyNavigationBarItemGlassTintIfNeeded()
+        services.connectionStatus.removeEffect(.configureInputBar)
+
+        avSpeechSynthesizer.stopSpeakingIfNeeded()
+        audioMessagePlayback?.stopPlayback()
+
+        do {
+            try services.audio.recording.cancelRecording()
+        } catch {
+            guard !error.isEqual(to: .noAudioRecorderToStop) else { return }
+            Logger.log(
+                error,
+                with: .toastInPrerelease
+            )
+        }
+    }
+
     private func loadMoreMessages(fromScrollToTop: Bool) {
         guard !messageDeliveryService.isSendingMessage else { return }
 
@@ -659,6 +719,12 @@ final class ChatPageViewService {
         } else {
             action()
         }
+    }
+
+    private func prepareForDisappearance() {
+        Message.consentRequestMessageID = nil
+        NavigationBar.setAppearance(.conversationsPageView)
+        contextMenu?.interaction.stopAddingContextMenuInteractionToVisibleCells()
     }
 
     private func safelyReload(

@@ -20,6 +20,7 @@ extension AppConstants.CGFloats {
         static let chatInfoToolbarButtonFrameMinWidth: CGFloat = 30
         static let chatPageHeaderContentHeight: CGFloat = 105
         static let chatPageHeaderContentHeightIncrement: CGFloat = 7
+        static let conversationsPageViewColumnWidth: CGFloat = 320
     }
 }
 

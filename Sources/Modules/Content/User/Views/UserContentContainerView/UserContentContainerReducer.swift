@@ -16,7 +16,14 @@ import AppSubsystem
 ///
 /// This container hosts the signed-in user's content. It presents the chat info page and rebuilds
 /// its content when the current conversation's metadata changes.
+/// When the visibility of its columns changes, it dismisses the
+/// presented chat page, then presents it again.
 struct UserContentContainerReducer: Reducer {
+    // MARK: - Dependencies
+
+    @Dependency(\.chatPageViewService) private var chatPageViewService: ChatPageViewService
+    @Dependency(\.navigation) private var navigation: Navigation
+
     // MARK: - Actions
 
     /// The actions the user content container can process.
@@ -24,6 +31,8 @@ struct UserContentContainerReducer: Reducer {
         /// An action that indicates the user tapped the chat info button. Presents the chat info
         /// page.
         case chatInfoToolbarButtonTapped
+
+        case columnVisibilityChanged
 
         /// An action that indicates the current conversation's metadata changed. Rebuilds the
         /// container from the latest values.
@@ -59,6 +68,17 @@ struct UserContentContainerReducer: Reducer {
                 Task { @MainActor in
                     RootSheets.present(.chatInfoPageView)
                 }
+            }
+
+        case .columnVisibilityChanged:
+            guard let path = navigation
+                .state
+                .userContent
+                .stack
+                .last else { return .none }
+
+            chatPageViewService.dismissPage {
+                navigation.navigate(to: .userContent(.stack([path])))
             }
 
         case .conversationMetadataChanged:

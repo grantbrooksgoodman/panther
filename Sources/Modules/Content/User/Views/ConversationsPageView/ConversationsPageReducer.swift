@@ -294,7 +294,7 @@ struct ConversationsPageReducer: Reducer {
             if state.shouldShowStorageFullButton {
                 viewService.storageFullButtonTapped()
             } else {
-                navigation.navigate(to: .userContent(.sheet(.newChat)))
+                viewService.presentSheet(.newChat)
             }
 
         case .createRandomMessagesToolbarButtonTapped:
@@ -361,7 +361,7 @@ struct ConversationsPageReducer: Reducer {
             return handleChatPageStoreChangeTask
 
         case .settingsToolbarButtonTapped:
-            navigation.navigate(to: .userContent(.sheet(.settings)))
+            viewService.presentSheet(.settings)
 
         case .traitCollectionChanged:
             state.composeToolbarButtonViewID = UUID()

@@ -48,12 +48,24 @@ struct UserContentContainerView: View {
     // MARK: - Properties
 
     @State private var chatPageHeaderHeight = Floats.chatPageHeaderContentHeight
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
+    @State
+    private var shouldShowColumns: Bool?
     @StateObject private var viewModel: ViewModel<UserContentContainerReducer>
+
+    // MARK: - Computed Properties
+
+    private var isShowingColumns: Bool {
+        shouldShowColumns ?? (horizontalSizeClass == .regular)
+    }
 
     // MARK: - Bindings
 
     private var navigationPathBinding: Binding<[UserContentNavigatorState.SeguePaths]> {
-        navigation.navigable(
+        // The chat page occupies its own column
+        // rather than the navigation stack.
+        guard !isShowingColumns else { return .constant([]) }
+        return navigation.navigable(
             \.userContent.stack,
             route: { .userContent(.stack($0)) }
         )
@@ -82,17 +94,48 @@ struct UserContentContainerView: View {
     // MARK: - View
 
     var body: some View {
-        NavigationStack(path: navigationPathBinding) {
-            ConversationsPageView(
-                .init(
-                    initialState: .init(),
-                    reducer: ConversationsPageReducer()
+        HStack(spacing: 0) {
+            NavigationStack(path: navigationPathBinding) {
+                ConversationsPageView(
+                    .init(
+                        initialState: .init(),
+                        reducer: ConversationsPageReducer()
+                    )
                 )
+                .navigationDestination(for: UserContentNavigatorState.SeguePaths.self) { destinationView(for: $0) }
+                .sheet(item: sheetBinding) { sheetView(for: $0) }
+            }
+            .frame(
+                width: isShowingColumns ? Floats.conversationsPageViewColumnWidth : nil
             )
-            .navigationDestination(for: UserContentNavigatorState.SeguePaths.self) { destinationView(for: $0) }
-            .sheet(item: sheetBinding) { sheetView(for: $0) }
+            .zIndex(1)
+
+            if isShowingColumns {
+                Divider()
+                    .ignoresSafeArea()
+                    .zIndex(1)
+
+                // Swiping to reveal timestamps shifts the message
+                // list beneath the columns that precede it.
+                chatPageColumnView
+            }
         }
         .interfaceStyle(Application.isInPrevaricationMode ? .light : ThemeService.currentTheme.style)
+        .onChange(
+            of: horizontalSizeClass,
+            initial: true
+        ) { _, newValue in
+            let isRegularWidth = newValue == .regular
+            guard isRegularWidth != shouldShowColumns else { return }
+
+            // Dismisses the chat page ahead of its change
+            // of column, such that only one is ever built.
+            if shouldShowColumns != nil {
+                viewModel.send(.columnVisibilityChanged)
+            }
+
+            shouldShowColumns = isRegularWidth
+        }
     }
 
     // MARK: - Auxiliary
@@ -111,6 +154,19 @@ struct UserContentContainerView: View {
                 minWidth: Floats.chatInfoToolbarButtonFrameMinWidth,
                 minHeight: Floats.chatInfoToolbarButtonFrameMinHeight
             )
+        }
+    }
+
+    @ViewBuilder
+    private var chatPageColumnView: some View {
+        if let path = navigation.state.userContent.stack.last {
+            NavigationStack {
+                destinationView(for: path)
+            }
+            .id(path)
+        } else {
+            Color.background
+                .ignoresSafeArea()
         }
     }
 
