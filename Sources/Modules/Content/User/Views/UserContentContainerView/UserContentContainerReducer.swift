@@ -81,7 +81,9 @@ struct UserContentContainerReducer: Reducer {
             // until the visibility is first reported.
             if userContent.isShowingColumns != nil,
                !userContent.stack.isEmpty {
-                chatPageViewService.prepareToRelocatePage()
+                chatPageViewService.prepareToRelocatePage(
+                    toNavigationStack: !isShowingColumns
+                )
             }
 
             navigation.navigate(to: .userContent(.columns(

@@ -70,6 +70,12 @@ extension Persistent {
         self.init(.contactPairArchiveService(contactPairArchiveServiceKey))
     }
 
+    convenience init(
+        _ inputBarServiceKey: PersistentStorageKey.InputBarServiceStorageKey
+    ) {
+        self.init(.inputBarService(inputBarServiceKey))
+    }
+
     /// Creates a persistent value bound to the given ``MessageRetranslationService`` storage key.
     ///
     /// - Parameter messageRetranslationServiceKey: The key that identifies the stored value.

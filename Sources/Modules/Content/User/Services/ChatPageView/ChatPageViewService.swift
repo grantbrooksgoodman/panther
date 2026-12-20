@@ -11,6 +11,7 @@
 /* Native */
 import AVFAudio
 import Foundation
+import SwiftUI
 import UIKit
 
 /* Proprietary */
@@ -60,7 +61,6 @@ final class ChatPageViewService {
         /* MARK: Properties */
 
         let conversationIDKey: String
-        let inputText: String
         let snapshot: UIImage?
     }
 
@@ -124,16 +124,23 @@ final class ChatPageViewService {
 
     private var configuration: ChatPageView.Configuration = .default
     private var hasViewControllerAppeared = false
-    private var inputTextToRestore: String?
     private var isRelocatingViewController = false
+    private var isRelocatingWithConversationsPageHidden = false
     @SharedEvent(\.messageOutboxDidChange) private var messageOutboxDidChange
     private var outboxChangeTask: Task<Void, Never>?
+    private var relocatedStack: [UserContentNavigatorState.SeguePaths] = []
     private var sessionStoreChangeTask: Task<Void, Never>?
     @SharedEvent(\.sessionStoreDidChange) private var sessionStoreDidChange
     private var suspendedPage: SuspendedPage?
     private var viewController: ChatPageViewController?
 
     // MARK: - Computed Properties
+
+    var canShowConversationsPage: Bool {
+        let userContent = navigation.state.userContent
+        return userContent.isShowingColumns == true &&
+            userContent.isConversationsPageHidden
+    }
 
     var suspendedPageSnapshot: UIImage? {
         suspendedPage?.snapshot
@@ -197,6 +204,7 @@ final class ChatPageViewService {
 
         hasViewControllerAppeared = false
         isRelocatingViewController = false
+        relocatedStack = []
 
         clientSession.entity.conversation.resetMessageOffset()
         clientSession.entity.conversation.setCurrentConversation(conversation)
@@ -212,8 +220,6 @@ final class ChatPageViewService {
         self.viewController = viewController
 
         if configuration == .default {
-            let isResumingPage = suspendedPage?.conversationIDKey == conversation.id.key
-            inputTextToRestore = isResumingPage ? suspendedPage?.inputText : nil
             suspendedPage = nil
         }
 
@@ -234,6 +240,7 @@ final class ChatPageViewService {
         tapGestureRecognizer = .init(viewController)
         typingIndicator = .init(viewController)
 
+        viewController.maintainPositionOnInputBarHeightChanged = configuration.focusedMessageID != nil
         viewController.scrollsToLastItemOnKeyboardBeginsEditing = configuration.focusedMessageID == nil
         guard configuration == .newChat else { return viewController }
 
@@ -290,8 +297,11 @@ final class ChatPageViewService {
     ///   presentation.
     /// - Configures the page's gesture recognizers, context menu interactions, and input bar,
     ///   reconfiguring the input bar whenever the connection status changes.
+    /// - Restores the conversation's input text draft.
     /// - In the default configuration, logs an analytics event, scrolls to the focused or latest
-    ///   message, and fades the input bar in.
+    ///   message, and fades the input bar in. The scroll to the
+    ///   latest message is not animated when the page is presented
+    ///   beside the conversations page.
     /// - Updates read dates for unread messages and clears the user's typing indicator status.
     /// - Restores user interaction.
     ///
@@ -364,22 +374,23 @@ final class ChatPageViewService {
         inputBarGestureRecognizer?.configureGestureRecognizers()
         tapGestureRecognizer?.configureGestureRecognizer()
 
-        if let inputTextToRestore,
-           let inputTextView = viewController?.messageInputBar.inputTextView {
-            inputTextView.text = inputTextToRestore
-            inputTextView.emphasizeMentionsOfChatGPT()
-        }
-
-        inputTextToRestore = nil
+        inputBar?.restoreInputTextDraft()
         inputBar?.configureInputBar(forceUpdate: true)
-        inputBar?.toggleSendingUI(on: messageDeliveryService.isSendingMessage)
+        inputBar?.toggleSendingUI(
+            on: messageDeliveryService.isSendingMessage,
+            clearInputTextViewText: false
+        )
 
         if configuration == .default {
             services.analytics.logEvent(.accessChat)
             if let focusedMessageID = configuration.focusedMessageID {
                 viewController?.messagesCollectionView.scrollTo(messageID: focusedMessageID)
             } else {
-                viewController?.messagesCollectionView.scrollToLastItem()
+                // A page presented beside the conversations
+                // page appears without a transition to follow.
+                viewController?.messagesCollectionView.scrollToLastItem(
+                    animated: !isPresentedBesideConversationsPage
+                )
             }
 
             UIView.animate(
@@ -443,10 +454,12 @@ final class ChatPageViewService {
     /// and the message offset are left to the new page.
     ///
     /// - Note: This method has no effect while a media preview or picker is presented over the
-    ///   page, or while the page is being relocated.
+    ///   page. While the page is being relocated, it instead
+    ///   presents the page in the navigation stack the page is
+    ///   relocating to, if any.
     func onViewDidDisappear() {
-        guard shouldRespondToViewLifecycleEvent,
-              !isRelocatingViewController else { return }
+        guard !isRelocatingViewController else { return presentRelocatedPage() }
+        guard shouldRespondToViewLifecycleEvent else { return }
         completeDisappearance()
     }
 
@@ -501,6 +514,13 @@ final class ChatPageViewService {
 
     // MARK: - Relocate Page
 
+    func onContainerDismantled() {
+        // A page that a media preview or picker is
+        // presented over may not report disappearing.
+        guard isRelocatingViewController else { return }
+        presentRelocatedPage()
+    }
+
     func onContainerViewDidAppear() {
         guard isRelocatingViewController else { return }
         isRelocatingViewController = false
@@ -514,10 +534,30 @@ final class ChatPageViewService {
         )
     }
 
-    func prepareToRelocatePage() {
+    func prepareToRelocatePage(
+        toNavigationStack isRelocatingToNavigationStack: Bool = false
+    ) {
         guard viewController != nil,
               configuration == .default else { return }
         isRelocatingViewController = true
+
+        // A navigation stack presents the page only
+        // once the page's column is no longer presented.
+        guard isRelocatingToNavigationStack else { return }
+        let userContent = navigation.state.userContent
+
+        isRelocatingWithConversationsPageHidden = userContent.isConversationsPageHidden
+        relocatedStack = userContent.stack
+        navigation.navigate(to: .userContent(.stack([])))
+    }
+
+    // MARK: - Show Conversations Page
+
+    func showConversationsPage() {
+        guard canShowConversationsPage else { return }
+        navigation.navigate(to: .userContent(.conversationsPage(
+            isHidden: false
+        )))
     }
 
     // MARK: - UIScrollView
@@ -798,10 +838,6 @@ final class ChatPageViewService {
            let conversationIDKey {
             suspendedPage = .init(
                 conversationIDKey: conversationIDKey,
-                inputText: viewController?
-                    .messageInputBar
-                    .inputTextView
-                    .text ?? "",
                 snapshot: makePageSnapshot()
             )
 
@@ -898,6 +934,29 @@ final class ChatPageViewService {
         Message.consentRequestMessageID = nil
         NavigationBar.setAppearance(.conversationsPageView)
         contextMenu?.interaction.stopAddingContextMenuInteractionToVisibleCells()
+    }
+
+    private func presentRelocatedPage() {
+        guard !relocatedStack.isEmpty else { return }
+
+        let isConversationsPageHidden = isRelocatingWithConversationsPageHidden
+        let stack = relocatedStack
+        relocatedStack = []
+
+        Task { @MainActor [weak self] in
+            guard let self,
+                  navigation.state.userContent.stack.isEmpty else { return }
+
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+
+            withTransaction(transaction) {
+                self.navigation.navigate(to: .userContent(.stack(stack)))
+                self.navigation.navigate(to: .userContent(.conversationsPage(
+                    isHidden: isConversationsPageHidden
+                )))
+            }
+        }
     }
 
     private func safelyReload(

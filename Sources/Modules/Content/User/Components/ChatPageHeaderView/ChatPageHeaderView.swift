@@ -32,7 +32,17 @@ struct ChatPageHeaderView: View {
     // MARK: - Properties
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
+    @State private var topEdgeDistance = Floats.minimumTopEdgeDistance
     @StateObject private var viewModel: ViewModel<ChatPageHeaderReducer>
+
+    // MARK: - Computed Properties
+
+    private var contentViewTopPadding: CGFloat {
+        max(
+            0,
+            Floats.minimumTopEdgeDistance - topEdgeDistance
+        )
+    }
 
     // MARK: - Init
 
@@ -58,9 +68,11 @@ struct ChatPageHeaderView: View {
     /// The content and behavior of the view.
     var body: some View {
         contentView
+            .padding(.top, contentViewTopPadding)
             .padding(.vertical, Floats.contentViewVerticalPadding)
             .frame(maxWidth: .infinity)
             .background { backgroundView }
+            .background { topEdgeDistanceReader }
             .id(viewModel.viewID)
     }
 
@@ -190,6 +202,20 @@ struct ChatPageHeaderView: View {
     private var conversationsPageButton: some View {
         leadingButton(symbolName: Strings.conversationsPageButtonImageSystemName) {
             viewModel.send(.conversationsPageButtonTapped)
+        }
+    }
+
+    // MARK: - Top Edge Distance Reader
+
+    private var topEdgeDistanceReader: some View {
+        GeometryReader { proxy in
+            Color.clear
+                .onChange(
+                    of: proxy.frame(in: .global).minY,
+                    initial: true
+                ) { _, newValue in
+                    topEdgeDistance = newValue
+                }
         }
     }
 

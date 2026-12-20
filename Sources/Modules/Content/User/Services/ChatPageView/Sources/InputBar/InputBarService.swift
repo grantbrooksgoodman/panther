@@ -25,7 +25,9 @@ import InputBarAccessoryView
 /// configurations, enables or disables the send, attach-media, and consent buttons, manages the
 /// input field's first-responder status, and presents the sending state while a message is being
 /// delivered. When the conversation requires message-receipt consent, it shows a consent button
-/// in place of the input field.
+/// in place of the input field. It also persists each
+/// conversation's unsent input text as a draft, restoring it when
+/// the conversation is next presented.
 @MainActor
 final class InputBarService {
     // MARK: - Types
@@ -62,9 +64,12 @@ final class InputBarService {
     /// forced.
     private(set) var isForcingAppearance = false
 
+    private(set) var isRestoringInputTextDraft = false
+
     private let viewController: ChatPageViewController
 
     @Cached(CacheKey.shouldShowRecordButton) private var cachedShouldShowRecordButton: (encodedConversationID: String, Bool)?
+    @Persistent(.inputTextDrafts) private var inputTextDrafts: [String: String]?
     private var inventoryObservationTask: Task<Void, Never>?
 
     // MARK: - Computed Properties
@@ -97,6 +102,13 @@ final class InputBarService {
 
     private var inputBar: InputBarAccessoryView {
         viewController.messageInputBar
+    }
+
+    private var inputTextDraftKey: String? {
+        guard let currentConversation,
+              !currentConversation.isEmpty,
+              !currentConversation.isMock else { return nil }
+        return currentConversation.id.key
     }
 
     private var inputTextViewGlassEffectView: UIView? {
@@ -308,6 +320,38 @@ final class InputBarService {
             self.viewController.view.isUserInteractionEnabled = true
             self.isForcingAppearance = false
         }
+    }
+
+    // MARK: - Restore Input Text Draft
+
+    func restoreInputTextDraft() {
+        guard inputBar.inputTextView.text.isEmpty,
+              let inputTextDraftKey,
+              let inputTextDraft = inputTextDrafts?[inputTextDraftKey] else { return }
+
+        isRestoringInputTextDraft = true
+        inputBar.inputTextView.text = inputTextDraft
+        inputBar.inputTextView.emphasizeMentionsOfChatGPT()
+        isRestoringInputTextDraft = false
+    }
+
+    // MARK: - Save Input Text Draft
+
+    func saveInputTextDraft(
+        from inputBar: InputBarAccessoryView
+    ) {
+        guard inputBar === viewController.messageInputBar,
+              !isRestoringInputTextDraft,
+              let inputTextDraftKey else { return }
+
+        let inputText: String = inputBar.inputTextView.text ?? ""
+        let inputTextDraft = inputText.sanitized.isBlank ? nil : inputText
+
+        var drafts = inputTextDrafts ?? [:]
+        guard inputTextDraft != drafts[inputTextDraftKey] else { return }
+
+        drafts[inputTextDraftKey] = inputTextDraft
+        inputTextDrafts = drafts.isEmpty ? nil : drafts
     }
 
     // MARK: - Set Attach Media Button Image

@@ -40,12 +40,20 @@ extension ChatPageViewController: @MainActor InputBarAccessoryViewDelegate {
 
     // MARK: - Text View Did Change
 
-    /// Updates the current user's typing status as the input text changes.
+    /// Saves the input text as the conversation's draft and updates
+    /// the current user's typing status as the input text changes.
+    ///
+    /// This method has no effect while a draft is being restored.
     func inputBar(
         _ inputBar: InputBarAccessoryView,
         textViewTextDidChangeTo text: String
     ) {
+        @Dependency(\.chatPageViewService.inputBar) var inputBarService: InputBarService?
         @Dependency(\.chatPageViewService.typingIndicator) var typingIndicatorService: TypingIndicatorService?
+
+        guard inputBarService?.isRestoringInputTextDraft != true else { return }
+        inputBarService?.saveInputTextDraft(from: inputBar)
+
         Task(priority: .background) { @MainActor in
             do throws(Exception) {
                 try await typingIndicatorService?.textViewDidChange(

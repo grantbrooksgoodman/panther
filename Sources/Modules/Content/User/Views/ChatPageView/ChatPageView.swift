@@ -24,7 +24,7 @@ struct ChatPageView: UIViewControllerRepresentable {
 
     // MARK: - Types
 
-    final class ContainerViewController: UIViewController {
+    final class ContainerViewController: UIViewController, UIGestureRecognizerDelegate {
         /* MARK: Dependencies */
 
         @Dependency(\.chatPageViewService) private var viewService: ChatPageViewService
@@ -68,12 +68,53 @@ struct ChatPageView: UIViewControllerRepresentable {
             messagesViewController.view.frame = view.bounds
             view.addSubview(messagesViewController.view)
             messagesViewController.didMove(toParent: self)
+
+            let isLeadingEdgeRight = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            let screenEdgePanGestureRecognizer = UIScreenEdgePanGestureRecognizer(
+                target: self,
+                action: #selector(screenEdgePanGestureRecognized)
+            )
+
+            screenEdgePanGestureRecognizer.delegate = self
+            screenEdgePanGestureRecognizer.edges = isLeadingEdgeRight ? .right : .left
+            view.addGestureRecognizer(screenEdgePanGestureRecognizer)
         }
 
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             guard messagesViewController.parent === self else { return }
             viewService.onContainerViewDidAppear()
+        }
+
+        /* MARK: UIGestureRecognizerDelegate Conformance */
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            // The interactive pop gesture recognizer is itself
+            // required to fail by every other gesture recognizer.
+            let interactivePopGestureRecognizer = navigationController?
+                .interactivePopGestureRecognizer
+
+            return viewService.canShowConversationsPage &&
+                otherGestureRecognizer != interactivePopGestureRecognizer
+        }
+
+        func gestureRecognizerShouldBegin(
+            _ gestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            viewService.canShowConversationsPage
+        }
+
+        /* MARK: Auxiliary */
+
+        @objc
+        private func screenEdgePanGestureRecognized(
+            _ gestureRecognizer: UIScreenEdgePanGestureRecognizer
+        ) {
+            guard gestureRecognizer.state == .began else { return }
+            viewService.showConversationsPage()
         }
     }
 
@@ -161,5 +202,15 @@ struct ChatPageView: UIViewControllerRepresentable {
         guard additionalTopInset > 0 else { return }
         uiViewController.additionalSafeAreaInsets.top = additionalTopInset
         viewService.deliveryProgressIndicator?.updateYOrigin(additionalTopInset)
+    }
+
+    // MARK: - Dismantle UIViewController
+
+    static func dismantleUIViewController(
+        _ uiViewController: ContainerViewController,
+        coordinator: ()
+    ) {
+        @Dependency(\.chatPageViewService) var viewService: ChatPageViewService
+        viewService.onContainerDismantled()
     }
 }
