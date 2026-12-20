@@ -144,6 +144,11 @@ struct UserContentContainerView: View {
         }
         .animation(.default, value: isConversationsPageHidden)
         .interfaceStyle(Application.isInPrevaricationMode ? .light : ThemeService.currentTheme.style)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { _ in
+            viewModel.send(.widthChanged)
+        }
         .onChange(
             of: horizontalSizeClass,
             initial: true

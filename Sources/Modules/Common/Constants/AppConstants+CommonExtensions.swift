@@ -16,6 +16,10 @@ import AppSubsystem
 
 extension AppConstants.CGFloats {
     enum CommonExtensions {
+        enum Application {
+            static let iPhoneDuoScreenAspectRatioMaximum: CGFloat = 1.6
+        }
+
         enum LanguageModelSession {
             static let submissionRetryCountMaximum: CGFloat = 5
             static let submissionRetryDelayMilliseconds: CGFloat = 1000

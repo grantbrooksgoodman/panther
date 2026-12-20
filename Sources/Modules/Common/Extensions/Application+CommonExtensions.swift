@@ -32,6 +32,21 @@ extension Application {
 
     // MARK: - Properties
 
+    @MainActor
+    static var isRunningOnIPhoneDuo: Bool {
+        typealias Floats = AppConstants.CGFloats.CommonExtensions.Application
+
+        @Dependency(\.uiApplication.mainScreen.bounds.size) var screenSize: CGSize
+
+        // iPhone Duo reports the phone idiom, yet each of
+        // its displays is squarer than any other iPhone's.
+        let aspectRatio = max(screenSize.width, screenSize.height) /
+            min(screenSize.width, screenSize.height)
+
+        return UIDevice.current.userInterfaceIdiom == .phone &&
+            aspectRatio < Floats.iPhoneDuoScreenAspectRatioMaximum
+    }
+
     /// A Boolean value that indicates whether the app should use
     /// the legacy chat page interface.
     ///
