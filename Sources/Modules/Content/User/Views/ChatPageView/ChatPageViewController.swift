@@ -25,6 +25,10 @@ import MessageKit
 /// the message cells – including a system message cell for custom
 /// content and a failed-delivery indicator for undelivered messages.
 final class ChatPageViewController: MessagesViewController {
+    // MARK: - Constants Accessors
+
+    private typealias Floats = AppConstants.CGFloats.ChatPageView
+
     // MARK: - Dependencies
 
     /// The conversation currently displayed, or `nil` if none is set.
@@ -37,6 +41,21 @@ final class ChatPageViewController: MessagesViewController {
     @Dependency(\.coreKit.ui) private var coreUI: CoreKit.UI
     @Dependency(\.clientSession.outbox) private var messageOutboxService: MessageOutboxService
     @Dependency(\.chatPageViewService) private var viewService: ChatPageViewService
+
+    // MARK: - Properties
+
+    private var laidOutWidth: CGFloat = 0
+    private var shouldScrollToLastItem = false
+
+    // MARK: - Computed Properties
+
+    private var isScrolledToLastItem: Bool {
+        let visibleMaxY = messagesCollectionView.contentOffset.y +
+            messagesCollectionView.bounds.height -
+            messagesCollectionView.adjustedContentInset.bottom
+        return visibleMaxY >= messagesCollectionView.contentSize.height -
+            Floats.scrolledToLastItemTolerance
+    }
 
     // MARK: - Init
 
@@ -79,6 +98,29 @@ final class ChatPageViewController: MessagesViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         viewService.onViewDidDisappear()
+    }
+
+    // MARK: - View Layout
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+
+        // The message list reflows when its width
+        // changes, which displaces its content offset.
+        guard laidOutWidth > 0,
+              laidOutWidth != view.bounds.width else { return }
+        shouldScrollToLastItem = isScrolledToLastItem
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        laidOutWidth = view.bounds.width
+
+        guard shouldScrollToLastItem else { return }
+        shouldScrollToLastItem = false
+
+        messagesCollectionView.layoutIfNeeded()
+        messagesCollectionView.scrollToLastItem(animated: false)
     }
 
     // MARK: - UICollectionView

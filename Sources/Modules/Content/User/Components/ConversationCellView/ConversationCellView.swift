@@ -18,12 +18,13 @@ import ComponentKit
 ///
 /// Use ``ConversationCellView`` to display a conversation's avatar, title, latest message
 /// preview, and date, with an unread indicator. Tapping the cell
-/// opens the chat page, and a long press previews it in a
-/// horizontally compact environment; context menu and swipe
+/// opens the chat page, and a long press previews it unless a
+/// chat page is presented beside the cell; context menu and swipe
 /// actions offer deleting the conversation and blocking or
-/// reporting its users. The cell redacts its content – and
-/// disables itself – while messages hydrate or the conversation
-/// reloads.
+/// reporting its users. The cell appears selected while its chat
+/// page is presented beside it. The cell redacts its content –
+/// and disables itself – while messages hydrate or the
+/// conversation reloads.
 struct ConversationCellView: View {
     // MARK: - Constants Accessors
 
@@ -31,10 +32,33 @@ struct ConversationCellView: View {
     private typealias Floats = AppConstants.CGFloats.ConversationCellView
     private typealias Strings = AppConstants.Strings.ConversationCellView
 
+    // MARK: - Dependencies
+
+    @ObservedDependency(\.navigation) private var navigation: Navigation
+
     // MARK: - Properties
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
     @StateObject private var viewModel: ViewModel<ConversationCellReducer>
+
+    // MARK: - Computed Properties
+
+    private var isPresentedBesideChatPage: Bool {
+        let userContent = navigation.state.userContent
+        return userContent.isShowingColumns == true &&
+            !userContent.stack.isEmpty
+    }
+
+    private var isSelected: Bool {
+        let userContent = navigation.state.userContent
+        let path = userContent.stack.last ?? userContent.suspendedStack.last
+
+        guard userContent.isShowingColumns == true,
+              case let .chat(
+                  conversation,
+                  focusedMessageID: _
+              ) = path else { return false }
+        return conversation.id.key == viewModel.conversation.id.key
+    }
 
     // MARK: - Init
 
@@ -88,9 +112,9 @@ struct ConversationCellView: View {
                 .redrawsOnTraitCollectionChange()
         }
         .disabled(viewModel.isShowingRedactedContent)
-        .if(horizontalSizeClass == .regular) {
-            // A chat page may be presented beside the
-            // cell, which precludes previewing another.
+        .if(isPresentedBesideChatPage) {
+            // A chat page presented beside the
+            // cell precludes previewing another.
             $0.contextMenu { contextMenuButtons }
         } else: {
             $0.contextMenu {
@@ -105,6 +129,7 @@ struct ConversationCellView: View {
             }
         }
         .frame(height: Floats.frameHeight)
+        .listRowBackground(isSelected ? Colors.selectedListRowBackground : nil)
         .swipeActions(edge: .leading, allowsFullSwipe: false) { swipeActionButtons(.leading) }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { swipeActionButtons(.trailing) }
         .onFirstAppear {

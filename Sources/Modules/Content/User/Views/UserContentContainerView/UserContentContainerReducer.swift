@@ -16,8 +16,9 @@ import AppSubsystem
 ///
 /// This container hosts the signed-in user's content. It presents the chat info page and rebuilds
 /// its content when the current conversation's metadata changes.
-/// When the visibility of its columns changes, it dismisses the
-/// presented chat page, then presents it again.
+/// When the visibility of its columns changes, it relocates the
+/// presented chat page. When a sheet is dismissed, it resumes the
+/// chat page suspended for the sheet's presentation.
 struct UserContentContainerReducer: Reducer {
     // MARK: - Dependencies
 
@@ -32,11 +33,13 @@ struct UserContentContainerReducer: Reducer {
         /// page.
         case chatInfoToolbarButtonTapped
 
-        case columnVisibilityChanged
+        case columnVisibilityChanged(Bool)
 
         /// An action that indicates the current conversation's metadata changed. Rebuilds the
         /// container from the latest values.
         case conversationMetadataChanged
+
+        case sheetDismissed
     }
 
     // MARK: - State
@@ -70,19 +73,26 @@ struct UserContentContainerReducer: Reducer {
                 }
             }
 
-        case .columnVisibilityChanged:
-            guard let path = navigation
-                .state
-                .userContent
-                .stack
-                .last else { return .none }
+        case let .columnVisibilityChanged(isShowingColumns):
+            let userContent = navigation.state.userContent
+            guard isShowingColumns != userContent.isShowingColumns else { return .none }
 
-            chatPageViewService.dismissPage {
-                navigation.navigate(to: .userContent(.stack([path])))
+            // The layout derives from the environment
+            // until the visibility is first reported.
+            if userContent.isShowingColumns != nil,
+               !userContent.stack.isEmpty {
+                chatPageViewService.prepareToRelocatePage()
             }
+
+            navigation.navigate(to: .userContent(.columns(
+                isShowing: isShowingColumns
+            )))
 
         case .conversationMetadataChanged:
             state.objectID = UUID()
+
+        case .sheetDismissed:
+            chatPageViewService.resumePage()
         }
 
         return .none

@@ -43,20 +43,29 @@ struct UserContentContainerView: View {
 
     // MARK: - Dependencies
 
+    @Dependency(\.chatPageViewService) private var chatPageViewService: ChatPageViewService
     @ObservedDependency(\.navigation) private var navigation: Navigation
 
     // MARK: - Properties
 
     @State private var chatPageHeaderHeight = Floats.chatPageHeaderContentHeight
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
-    @State
-    private var shouldShowColumns: Bool?
     @StateObject private var viewModel: ViewModel<UserContentContainerReducer>
 
     // MARK: - Computed Properties
 
+    private var isConversationsPageHidden: Bool {
+        isShowingColumns && navigation
+            .state
+            .userContent
+            .isConversationsPageHidden
+    }
+
     private var isShowingColumns: Bool {
-        shouldShowColumns ?? (horizontalSizeClass == .regular)
+        navigation
+            .state
+            .userContent
+            .isShowingColumns ?? (horizontalSizeClass == .regular)
     }
 
     // MARK: - Bindings
@@ -103,38 +112,51 @@ struct UserContentContainerView: View {
                     )
                 )
                 .navigationDestination(for: UserContentNavigatorState.SeguePaths.self) { destinationView(for: $0) }
-                .sheet(item: sheetBinding) { sheetView(for: $0) }
+                .sheet(
+                    item: sheetBinding,
+                    onDismiss: { viewModel.send(.sheetDismissed) },
+                    content: { sheetView(for: $0) }
+                )
             }
             .frame(
                 width: isShowingColumns ? Floats.conversationsPageViewColumnWidth : nil
             )
+            // A hidden conversations page keeps its
+            // width, and lies beyond the leading edge.
+            .frame(
+                width: isConversationsPageHidden ? 0 : nil,
+                alignment: .trailing
+            )
+            .accessibilityHidden(isConversationsPageHidden)
             .zIndex(1)
 
             if isShowingColumns {
-                Divider()
-                    .ignoresSafeArea()
-                    .zIndex(1)
+                if !isConversationsPageHidden {
+                    Divider()
+                        .ignoresSafeArea()
+                        .zIndex(1)
+                }
 
                 // Swiping to reveal timestamps shifts the message
                 // list beneath the columns that precede it.
                 chatPageColumnView
             }
         }
+        .animation(.default, value: isConversationsPageHidden)
         .interfaceStyle(Application.isInPrevaricationMode ? .light : ThemeService.currentTheme.style)
         .onChange(
             of: horizontalSizeClass,
             initial: true
         ) { _, newValue in
-            let isRegularWidth = newValue == .regular
-            guard isRegularWidth != shouldShowColumns else { return }
+            // The chat page changes column without
+            // animating out of the navigation stack.
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
 
-            // Dismisses the chat page ahead of its change
-            // of column, such that only one is ever built.
-            if shouldShowColumns != nil {
-                viewModel.send(.columnVisibilityChanged)
-            }
-
-            shouldShowColumns = isRegularWidth
+            viewModel.send(
+                .columnVisibilityChanged(newValue == .regular),
+                transaction: transaction
+            )
         }
     }
 
@@ -164,6 +186,11 @@ struct UserContentContainerView: View {
                 destinationView(for: path)
             }
             .id(path)
+        } else if !navigation.state.userContent.suspendedStack.isEmpty,
+                  let snapshot = chatPageViewService.suspendedPageSnapshot {
+            Image(uiImage: snapshot)
+                .resizable()
+                .ignoresSafeArea()
         } else {
             Color.background
                 .ignoresSafeArea()

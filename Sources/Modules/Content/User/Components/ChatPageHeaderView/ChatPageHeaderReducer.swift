@@ -17,6 +17,8 @@ import AppSubsystem
 /// The header's behavior contract:
 ///
 /// - Tapping the back button pops the user content navigation stack.
+/// - Tapping the conversations page button hides the
+///   conversations page, or shows it if it is hidden.
 /// - Tapping the chat info button presents the chat info page sheet.
 /// - When the session store reports a change affecting the current conversation, its messages,
 ///   or its participants, the header reloads after a short delay; rapid successive changes
@@ -43,6 +45,8 @@ struct ChatPageHeaderReducer: Reducer {
         /// An action that indicates the user tapped the chat info button. Presents the chat
         /// info page sheet.
         case chatInfoButtonTapped
+
+        case conversationsPageButtonTapped
 
         /// An action that regenerates the view's identity, forcing it to rebuild.
         case reloadData
@@ -103,6 +107,16 @@ struct ChatPageHeaderReducer: Reducer {
                     RootSheets.present(.chatInfoPageView)
                 }
             }
+
+        case .conversationsPageButtonTapped:
+            let isHidden = navigation
+                .state
+                .userContent
+                .isConversationsPageHidden
+
+            navigation.navigate(to: .userContent(.conversationsPage(
+                isHidden: !isHidden
+            )))
 
         case .reloadData:
             state.viewID = UUID()

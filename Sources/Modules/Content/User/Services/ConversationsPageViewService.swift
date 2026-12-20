@@ -267,7 +267,7 @@ final class ConversationsPageViewService {
     func presentSheet(
         _ sheet: UserContentNavigatorState.SheetPaths
     ) {
-        chatPageViewService.dismissPage { [weak self] in
+        chatPageViewService.suspendPage { [weak self] in
             self?.navigation.navigate(to: .userContent(.sheet(sheet)))
         }
     }

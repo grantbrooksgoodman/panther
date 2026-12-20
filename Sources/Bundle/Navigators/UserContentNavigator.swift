@@ -28,9 +28,12 @@ struct UserContentNavigatorState: NavigatorState {
 
     // MARK: - Properties
 
+    var isConversationsPageHidden = false
+    var isShowingColumns: Bool?
     var modal: ModalPaths?
     var sheet: SheetPaths?
     var stack: [SeguePaths] = []
+    var suspendedStack: [SeguePaths] = []
 }
 
 enum UserContentNavigator {
@@ -39,27 +42,47 @@ enum UserContentNavigator {
         on state: inout UserContentNavigatorState
     ) {
         switch route {
+        case let .columns(isShowing: isShowing):
+            state.isShowingColumns = isShowing
+
+        case let .conversationsPage(isHidden: isHidden):
+            state.isConversationsPageHidden = isHidden
+
         case .pop:
             guard !state.stack.isEmpty else { return }
             state.stack.removeLast()
 
         case let .push(path):
             state.stack.append(path)
+            state.suspendedStack = []
 
         case let .sheet(path):
             state.sheet = path
 
         case let .stack(paths):
             state.stack = paths
+            state.suspendedStack = []
+
+        case .suspend:
+            state.suspendedStack = state.stack
+            state.stack = []
         }
+
+        // The conversations page is the only means of
+        // presenting a chat page while none is presented.
+        guard state.stack.isEmpty else { return }
+        state.isConversationsPageHidden = false
     }
 }
 
 extension RootNavigationService.Route {
     enum UserContentRoute {
+        case columns(isShowing: Bool)
+        case conversationsPage(isHidden: Bool)
         case pop
         case push(UserContentNavigatorState.SeguePaths)
         case sheet(UserContentNavigatorState.SheetPaths?)
         case stack([UserContentNavigatorState.SeguePaths])
+        case suspend
     }
 }

@@ -65,10 +65,8 @@ struct ConversationCellReducer: Reducer {
         /// is active.
         case cellTapped
 
-        /// An action that indicates the user tapped the delete
-        /// button. Dismisses the conversation's chat page if it is
-        /// presented, then presents the deletion confirmation action
-        /// sheet.
+        /// An action that indicates the user tapped the delete button. Presents the deletion
+        /// confirmation action sheet.
         case deleteConversationButtonTapped
 
         /// An action that reloads the cell's view data, disregarding any cached value.
@@ -101,7 +99,9 @@ struct ConversationCellReducer: Reducer {
         case deleteConversationReturned(Exception?)
 
         /// An action that indicates the deletion action sheet was dismissed, carrying whether
-        /// the user canceled. Deletes the conversation unless canceled.
+        /// the user canceled. Unless canceled, dismisses the
+        /// conversation's chat page if it is presented, then deletes
+        /// the conversation.
         case deletionActionSheetDismissed(cancelled: Bool)
     }
 
@@ -262,8 +262,6 @@ struct ConversationCellReducer: Reducer {
             )
 
         case .deleteConversationButtonTapped:
-            viewService.dismissChatPage(for: state.conversation)
-
             let title = state.cellViewData.titleLabelText
             return .task {
                 let result = await viewService.presentDeletionActionSheet(title)
@@ -271,6 +269,7 @@ struct ConversationCellReducer: Reducer {
             }
 
         case let .deleteConversationReturned(exception):
+            viewService.deleteConversationReturned()
             guard let exception else {
                 analyticsService.logEvent(.deleteConversation)
                 return .none
@@ -285,6 +284,8 @@ struct ConversationCellReducer: Reducer {
             guard !cancelled else { return .none }
 
             let conversation = state.conversation
+            viewService.dismissChatPage(for: conversation)
+
             return .task {
                 @Dependency(\.clientSession.entity.conversation) var conversationSession: ConversationSessionService
                 do throws(Exception) {

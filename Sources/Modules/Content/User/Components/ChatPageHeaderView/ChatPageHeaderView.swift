@@ -17,9 +17,10 @@ import ComponentKit
 /// The header displayed at the top of the chat page.
 ///
 /// Use ``ChatPageHeaderView`` to show the current conversation's avatar and title with a back
-/// button and a chat info button. The header omits the back
-/// button in a horizontally regular environment. The header
-/// reloads automatically when the session store reports a change
+/// button and a chat info button. In a horizontally regular
+/// environment, a button that hides or shows the conversations
+/// page replaces the back button. The header reloads
+/// automatically when the session store reports a change
 /// affecting the current conversation.
 struct ChatPageHeaderView: View {
     // MARK: - Constants Accessors
@@ -99,18 +100,21 @@ struct ChatPageHeaderView: View {
             ZStack(alignment: .top) {
                 chatInfoButton
 
-                // The conversations page remains visible
-                // beside the chat page at regular width.
-                if horizontalSizeClass != .regular {
-                    HStack {
+                HStack {
+                    // The conversations page is presented
+                    // beside the chat page at regular width.
+                    if horizontalSizeClass == .regular {
+                        conversationsPageButton
+                    } else {
                         backButton
-                        Spacer()
                     }
-                    .padding(
-                        .horizontal,
-                        Floats.backButtonViewHorizontalPadding
-                    )
+
+                    Spacer()
                 }
+                .padding(
+                    .horizontal,
+                    Floats.backButtonViewHorizontalPadding
+                )
             }
         }
     }
@@ -118,27 +122,9 @@ struct ChatPageHeaderView: View {
     // MARK: - Back Button
 
     private var backButton: some View {
-        Button {
+        leadingButton(symbolName: Strings.backButtonImageSystemName) {
             viewModel.send(.backButtonTapped)
-        } label: {
-            Components.symbol(
-                Strings.backButtonImageSystemName,
-                weight: .medium,
-                usesIntrinsicSize: false
-            )
-            .frame(
-                width: Floats.backButtonSymbolFrameSize,
-                height: Floats.backButtonSymbolFrameSize
-            )
         }
-        .frame(
-            width: Floats.backButtonFrameSize,
-            height: Floats.backButtonFrameSize
-        )
-        .glassEffect(
-            padding: Floats.backButtonGlassEffectPadding,
-            shape: .circle
-        )
     }
 
     // MARK: - Chat Info Button
@@ -197,5 +183,42 @@ struct ChatPageHeaderView: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Conversations Page Button
+
+    private var conversationsPageButton: some View {
+        leadingButton(symbolName: Strings.conversationsPageButtonImageSystemName) {
+            viewModel.send(.conversationsPageButtonTapped)
+        }
+    }
+
+    // MARK: - Auxiliary
+
+    private func leadingButton(
+        symbolName: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            action()
+        } label: {
+            Components.symbol(
+                symbolName,
+                weight: .medium,
+                usesIntrinsicSize: false
+            )
+            .frame(
+                width: Floats.backButtonSymbolFrameSize,
+                height: Floats.backButtonSymbolFrameSize
+            )
+        }
+        .frame(
+            width: Floats.backButtonFrameSize,
+            height: Floats.backButtonFrameSize
+        )
+        .glassEffect(
+            padding: Floats.backButtonGlassEffectPadding,
+            shape: .circle
+        )
     }
 }

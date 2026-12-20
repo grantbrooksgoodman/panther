@@ -62,5 +62,6 @@ extension AppConstants.Strings {
     enum ChatPageHeaderView { // swiftlint:disable:next identifier_name
         static let avatarViewNameLabelChevronSymbolImageSystemName = "chevron.compact.right"
         static let backButtonImageSystemName = "chevron.backward"
+        static let conversationsPageButtonImageSystemName = "sidebar.leading"
     }
 }

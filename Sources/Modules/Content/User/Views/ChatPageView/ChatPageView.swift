@@ -9,6 +9,7 @@
 /* Native */
 import Foundation
 import SwiftUI
+import UIKit
 
 /* Proprietary */
 import AppSubsystem
@@ -19,9 +20,62 @@ import MessageKit
 struct ChatPageView: UIViewControllerRepresentable {
     // MARK: - Type Aliases
 
-    typealias UIViewControllerType = MessagesViewController
+    typealias UIViewControllerType = ContainerViewController
 
     // MARK: - Types
+
+    final class ContainerViewController: UIViewController {
+        /* MARK: Dependencies */
+
+        @Dependency(\.chatPageViewService) private var viewService: ChatPageViewService
+
+        /* MARK: Properties */
+
+        private let messagesViewController: MessagesViewController
+
+        /* MARK: Init */
+
+        init(_ messagesViewController: MessagesViewController) {
+            self.messagesViewController = messagesViewController
+            super.init(
+                nibName: nil,
+                bundle: nil
+            )
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
+
+        /* MARK: View Lifecycle */
+
+        override func viewDidLoad() {
+            super.viewDidLoad()
+
+            // A relocated page leaves the container
+            // that embedded it for this one.
+            if messagesViewController.parent != nil {
+                viewService.prepareToRelocatePage()
+            }
+
+            addChild(messagesViewController)
+            messagesViewController.view.autoresizingMask = [
+                .flexibleHeight,
+                .flexibleWidth,
+            ]
+
+            messagesViewController.view.frame = view.bounds
+            view.addSubview(messagesViewController.view)
+            messagesViewController.didMove(toParent: self)
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard messagesViewController.parent === self else { return }
+            viewService.onContainerViewDidAppear()
+        }
+    }
 
     enum Configuration: Equatable {
         /* MARK: Cases */
@@ -83,10 +137,12 @@ struct ChatPageView: UIViewControllerRepresentable {
 
     // MARK: - Make UIViewController
 
-    func makeUIViewController(context: Context) -> MessagesViewController {
-        let viewController = viewService.instantiateViewController(
-            conversation,
-            configuration: configuration
+    func makeUIViewController(context: Context) -> ContainerViewController {
+        let viewController = ContainerViewController(
+            viewService.instantiateViewController(
+                conversation,
+                configuration: configuration
+            )
         )
 
         if additionalTopInset > 0 {
@@ -99,7 +155,7 @@ struct ChatPageView: UIViewControllerRepresentable {
     // MARK: - Update UIViewController
 
     func updateUIViewController(
-        _ uiViewController: MessagesViewController,
+        _ uiViewController: ContainerViewController,
         context: Context
     ) {
         guard additionalTopInset > 0 else { return }

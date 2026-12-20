@@ -60,6 +60,7 @@ extension AppConstants.Colors {
         static let blockUsersButtonImageTint = Color(.systemGray)
         static let deleteConversationButtonImageTint = Color.red
         static let reportUsersButtonImageTint = Color.orange
+        static let selectedListRowBackground = Color(.systemFill)
         static let unreadIndicatorViewForeground = Color.blue
     }
 }

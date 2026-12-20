@@ -60,8 +60,21 @@ struct ConversationCellViewService {
     }
 
     @MainActor
+    func deleteConversationReturned() {
+        RuntimeStorage.remove(.shouldNotifyOfConversationAvailability)
+    }
+
+    @MainActor
     func dismissChatPage(for conversation: Conversation) {
         guard isPresenting(conversation) else { return }
+
+        // The conversation may leave the store before
+        // its chat page relinquishes it as current.
+        RuntimeStorage.store(
+            false,
+            as: .shouldNotifyOfConversationAvailability
+        )
+
         navigation.navigate(to: .userContent(.stack([])))
     }
 
