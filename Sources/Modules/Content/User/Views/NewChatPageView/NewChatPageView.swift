@@ -105,11 +105,16 @@ struct NewChatPageView: View {
                             }
                         }
 
-                    Rectangle()
-                        .fill(.bar)
-                        .frame(height: NavigationBar.height + Floats.navigationBarHeightIncrement)
-                        .ignoresSafeArea(edges: .top)
-                        .opacity(viewModel.navigationBarOpacity)
+                    // The top safe area inset follows the
+                    // navigation bar as it minimizes.
+                    GeometryReader { proxy in
+                        Rectangle()
+                            .fill(.bar)
+                            .frame(height: proxy.safeAreaInsets.top)
+                            .offset(y: -proxy.safeAreaInsets.top)
+                            .opacity(viewModel.navigationBarOpacity)
+                    }
+                    .allowsHitTesting(false)
                 }
             }
             .background(ThemeService.isDarkModeActive ? Color.groupedContentBackground : .background)

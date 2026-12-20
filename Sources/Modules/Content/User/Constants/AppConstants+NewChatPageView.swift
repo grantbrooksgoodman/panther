@@ -20,8 +20,6 @@ extension AppConstants.CGFloats {
         static let doneToolbarButtonFrameHeight: CGFloat = 30
         static let doneToolbarButtonFrameWidth: CGFloat = 30
 
-        static let navigationBarHeightIncrement: CGFloat = 20
-
         static let penPalsToolbarButtonFrameHeight: CGFloat = 30
         static let penPalsToolbarButtonFrameWidth: CGFloat = 30
     }
