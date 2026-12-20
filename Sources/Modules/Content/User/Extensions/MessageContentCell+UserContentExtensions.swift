@@ -33,7 +33,8 @@ extension MessageContentCell {
     ///
     /// The swizzled implementation also positions the timestamp label
     /// past the trailing edge of the message list, which may be
-    /// narrower than the screen.
+    /// narrower than the screen, and of any safe area inset beyond
+    /// it.
     static let swizzleApply: Void = {
         guard let original = class_getInstanceMethod(
             MessageContentCell.self,
@@ -71,6 +72,8 @@ extension MessageContentCell {
     ) {
         typealias Floats = AppConstants.CGFloats.UserContentExtensions.MessageContentCell
 
+        @Dependency(\.uiApplication.mainWindow) var mainWindow: UIWindow?
+
         if let attributes = layoutAttributes as? MessagesCollectionViewLayoutAttributes,
            attributes.avatarPosition.horizontal == .natural {
             attributes.avatarPosition.horizontal = .cellLeading
@@ -80,9 +83,16 @@ extension MessageContentCell {
 
         // The message list spans the cell's width plus
         // its section insets, which may be narrower than
-        // the screen.
+        // the screen. It stops short of the trailing safe
+        // area inset, yet does not clip the label there. A
+        // cell is not in a window when first dequeued.
+        let trailingSafeAreaInset = (window ?? mainWindow)?
+            .safeAreaInsets
+            .right ?? 0
+
         messageTimestampLabel.frame.origin.x = layoutAttributes.frame.minX +
             layoutAttributes.frame.maxX +
+            trailingSafeAreaInset +
             Floats.timestampLabelLeadingPadding
     }
 }

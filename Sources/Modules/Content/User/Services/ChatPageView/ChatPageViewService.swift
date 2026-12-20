@@ -126,6 +126,7 @@ final class ChatPageViewService {
     private var hasViewControllerAppeared = false
     private var isRelocatingViewController = false
     private var isRelocatingWithConversationsPageHidden = false
+    private var isResumingSuspendedPage = false
     @SharedEvent(\.messageOutboxDidChange) private var messageOutboxDidChange
     private var outboxChangeTask: Task<Void, Never>?
     private var relocatedStack: [UserContentNavigatorState.SeguePaths] = []
@@ -144,6 +145,12 @@ final class ChatPageViewService {
 
     var suspendedPageSnapshot: UIImage? {
         suspendedPage?.snapshot
+    }
+
+    private var fadesInViewController: Bool {
+        configuration == .default &&
+            isPresentedBesideConversationsPage &&
+            !isResumingSuspendedPage
     }
 
     private var isPresentedBesideConversationsPage: Bool {
@@ -219,6 +226,9 @@ final class ChatPageViewService {
         let viewController = chatPageViewControllerFactory.buildViewController()
         self.viewController = viewController
 
+        isResumingSuspendedPage = configuration == .default &&
+            suspendedPage?.conversationIDKey == conversation.id.key
+
         if configuration == .default {
             suspendedPage = nil
         }
@@ -258,7 +268,9 @@ final class ChatPageViewService {
     /// This method disables user interaction until ``onViewDidAppear()`` completes, marks the
     /// chat page presented, and applies the appropriate background and navigation bar
     /// appearances. In the default configuration, it hides the input bar so it can fade in once
-    /// the page has appeared.
+    /// the page has appeared. A page presented beside the
+    /// conversations page is hidden likewise, unless it resumes a
+    /// suspended page.
     ///
     /// - Note: This method has no effect while a media preview or picker is presented over the
     ///   page, or once the page has appeared.
@@ -278,6 +290,11 @@ final class ChatPageViewService {
         }
 
         viewController?.messageInputBar.alpha = configuration == .default ? 0 : 1
+
+        // A page presented beside the conversations page
+        // appears without a transition, so fades in instead.
+        // A resumed page replaces a snapshot of itself.
+        viewController?.view.alpha = fadesInViewController ? 0 : 1
 
         // The conversations page's navigation bar remains
         // visible while the page is presented beside it.
@@ -299,9 +316,10 @@ final class ChatPageViewService {
     ///   reconfiguring the input bar whenever the connection status changes.
     /// - Restores the conversation's input text draft.
     /// - In the default configuration, logs an analytics event, scrolls to the focused or latest
-    ///   message, and fades the input bar in. The scroll to the
-    ///   latest message is not animated when the page is presented
-    ///   beside the conversations page.
+    ///   message, and fades the input bar in. When the page is
+    ///   presented beside the conversations page, the scroll to the
+    ///   latest message is not animated, and the page itself fades
+    ///   in unless it resumes a suspended page.
     /// - Updates read dates for unread messages and clears the user's typing indicator status.
     /// - Restores user interaction.
     ///
@@ -398,6 +416,12 @@ final class ChatPageViewService {
                 delay: Floats.inputBarAppearanceAnimationDuration
             ) { [weak self] in
                 self?.viewController?.messageInputBar.alpha = 1
+            }
+
+            UIView.animate(
+                withDuration: Floats.viewAppearanceAnimationDuration
+            ) { [weak self] in
+                self?.viewController?.view.alpha = 1
             }
         }
 
