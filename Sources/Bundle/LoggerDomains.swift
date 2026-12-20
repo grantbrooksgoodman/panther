@@ -100,4 +100,5 @@ extension LoggerDomain {
     static let uiCacheInvalidation: LoggerDomain = .init("uiCacheInvalidation")
     static let userSession: LoggerDomain = .init("userSession")
     static let userStore: LoggerDomain = .init("userStore")
+    static let userTesting: LoggerDomain = .init("userTesting")
 }

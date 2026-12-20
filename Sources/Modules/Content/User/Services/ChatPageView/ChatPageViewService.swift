@@ -412,15 +412,16 @@ final class ChatPageViewService {
             }
 
             UIView.animate(
-                withDuration: Floats.viewAppearanceAnimationDuration,
-                delay: Floats.viewAppearanceAnimationDuration
+                withDuration: Floats.viewAppearanceAnimationDuration
             ) { [weak self] in
                 self?.viewController?.view.alpha = 1
                 self?.viewController?.messageInputBar.alpha = 1
             }
         }
 
-        services.connectionStatus.addEffectUponConnectionChanged(id: .configureInputBar) { [weak self] in
+        services.connectionStatus.addEffectUponConnectionChanged(
+            id: .configureInputBar
+        ) { [weak self] in
             self?.inputBar?.configureInputBar(forceUpdate: true)
         }
 

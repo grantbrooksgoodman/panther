@@ -13,8 +13,8 @@ import SwiftUI
 /// A button style that triggers with a high-priority gesture.
 ///
 /// Use ``HighPriorityButtonStyle`` for buttons nested inside other tappable areas, so their
-/// taps win over the enclosing gesture. The label dims while pressed, and the action triggers
-/// only for taps with minimal movement.
+/// taps win over the enclosing gesture. The label dims briefly
+/// when tapped.
 struct HighPriorityButtonStyle: PrimitiveButtonStyle {
     private struct ButtonView: View {
         /* MARK: Properties */
@@ -35,13 +35,17 @@ struct HighPriorityButtonStyle: PrimitiveButtonStyle {
         /* MARK: View */
 
         var body: some View {
-            let gesture = DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { value in
-                    isPressed = false
-                    guard value.translation.width < 10,
-                          value.translation.height < 10 else { return }
+            // A drag gesture with no minimum distance does
+            // not recognize touches promptly as of iOS 27.
+            let gesture = TapGesture()
+                .onEnded {
                     configuration.trigger()
+                    isPressed = true
+
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(100))
+                        isPressed = false
+                    }
                 }
 
             return configuration.label
