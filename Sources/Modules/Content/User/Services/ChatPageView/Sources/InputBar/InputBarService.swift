@@ -52,7 +52,6 @@ final class InputBarService {
     @Dependency(\.inputBarConfigService) private var inputBarConfigService: InputBarConfigService
     @Dependency(\.messageDeliveryService.isSendingMessage) private var isSendingMessage: Bool
     @Dependency(\.navigation) private var navigation: Navigation
-    @Dependency(\.uiApplication.mainScreen.bounds.width) private var screenWidth: CGFloat
 
     // MARK: - Properties
 
@@ -533,7 +532,7 @@ final class InputBarService {
             .boldSystemFont(ofSize: Floats.consentButtonFontSize)
 
         consentButton.frame.size = consentButton.intrinsicContentSize
-        while consentButton.frame.width > screenWidth {
+        while consentButton.frame.width > viewController.view.bounds.width {
             consentButton.frame.size.width -= 1
         }
         consentButton.frame.size.width -= Floats.consentButtonFrameWidthDecrement
