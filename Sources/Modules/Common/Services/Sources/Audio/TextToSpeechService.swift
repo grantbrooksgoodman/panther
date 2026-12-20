@@ -319,11 +319,11 @@ private final class TextToSpeechSynthesisSession: @unchecked Sendable {
 
             // Initiating the write on a dedicated queue keeps a stalled TTS daemon
             // from wedging a cooperative-pool thread.
-            Self.writeQueue.async {
+            Self.writeQueue.async { [self] in
                 let avSpeechSynthesizer = AVSpeechSynthesizer()
-                self.$state.withValue { $0.avSpeechSynthesizer = avSpeechSynthesizer }
+                $state.withValue { $0.avSpeechSynthesizer = avSpeechSynthesizer }
 
-                avSpeechSynthesizer.write(self.utterance) { [weak self] buffer in
+                avSpeechSynthesizer.write(utterance) { [weak self] buffer in
                     self?.handle(buffer)
                 }
             }

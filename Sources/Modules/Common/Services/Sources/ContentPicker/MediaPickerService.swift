@@ -78,11 +78,11 @@ final class MediaPickerService: PHPickerViewControllerDelegate {
         guard let firstResult = results.first else { return _onDismiss = nil }
         let itemProvider = UncheckedSendable(firstResult.itemProvider)
 
-        let confirmAction: AKAction = .init("Confirm", style: .preferred) {
-            Task.delayed(by: .milliseconds(250)) { @MainActor in
+        let confirmAction: AKAction = .init("Confirm", style: .preferred) { [weak self] in
+            Task.delayed(by: .milliseconds(250)) { @MainActor [weak self] in
                 picker.dismiss(animated: true)
 
-                self.timeout = .init(after: .seconds(1)) {
+                self?.timeout = .init(after: .seconds(1)) { [weak self] in
                     Task { @MainActor [weak self] in
                         self?.core.hud.showProgress(isModal: true)
                     }
@@ -91,15 +91,15 @@ final class MediaPickerService: PHPickerViewControllerDelegate {
                 if itemProvider.wrappedValue.canLoadObject(
                     ofClass: UIImage.self
                 ) {
-                    self.loadImage(itemProvider.wrappedValue)
+                    self?.loadImage(itemProvider.wrappedValue)
                 } else if itemProvider.wrappedValue.hasItemConformingToTypeIdentifier(
                     UTType.movie.identifier
                 ) {
-                    self.loadVideo(itemProvider.wrappedValue)
+                    self?.loadVideo(itemProvider.wrappedValue)
                 } else {
-                    self.dismissReturningFailure(.init(
+                    self?.dismissReturningFailure(.init(
                         "Failed to process media.",
-                        metadata: .init(sender: self)
+                        metadata: .init(sender: self ?? Self.self)
                     ))
                 }
             }

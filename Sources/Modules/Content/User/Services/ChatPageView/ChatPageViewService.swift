@@ -412,16 +412,11 @@ final class ChatPageViewService {
             }
 
             UIView.animate(
-                withDuration: Floats.inputBarAppearanceAnimationDuration,
-                delay: Floats.inputBarAppearanceAnimationDuration
-            ) { [weak self] in
-                self?.viewController?.messageInputBar.alpha = 1
-            }
-
-            UIView.animate(
-                withDuration: Floats.viewAppearanceAnimationDuration
+                withDuration: Floats.viewAppearanceAnimationDuration,
+                delay: Floats.viewAppearanceAnimationDuration
             ) { [weak self] in
                 self?.viewController?.view.alpha = 1
+                self?.viewController?.messageInputBar.alpha = 1
             }
         }
 

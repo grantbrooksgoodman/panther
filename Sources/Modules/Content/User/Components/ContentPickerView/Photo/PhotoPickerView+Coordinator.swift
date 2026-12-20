@@ -55,7 +55,7 @@ extension PhotoPickerView {
                 return delegate.onDismiss(nil)
             }
 
-            itemProvider.loadObject(ofClass: UIImage.self) { object, error in
+            itemProvider.loadObject(ofClass: UIImage.self) { [weak self] object, error in
                 guard let image = object as? UIImage else {
                     Task { @MainActor [weak self] in
                         self?.delegate.onDismiss(.init(

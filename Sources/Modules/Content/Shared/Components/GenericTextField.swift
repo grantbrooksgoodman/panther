@@ -30,6 +30,7 @@ struct GenericTextField: View {
 
     private let alignment: TextAlignment
     private let autocapitalization: TextInputAutocapitalization?
+    private let contentType: UITextContentType?
     private let dividerXOffset: CGFloat
     private let dividerYOffset: CGFloat
     private let isAutocorrectEnabled: Bool
@@ -50,6 +51,7 @@ struct GenericTextField: View {
     ///   - alignment: The alignment of the field's text.
     ///   - autocapitalization: The autocapitalization behavior to apply, or `nil` for the system
     ///     default.
+    ///   - contentType: The content type of the field's text.
     ///   - isAutocorrectEnabled: A Boolean value that determines whether autocorrection is
     ///     enabled.
     ///   - isThemed: A Boolean value that determines whether the field is wrapped in a themed
@@ -65,6 +67,7 @@ struct GenericTextField: View {
         _ text: Binding<String>,
         alignment: TextAlignment = .center,
         autocapitalization: TextInputAutocapitalization? = nil,
+        contentType: UITextContentType? = nil,
         isAutocorrectEnabled: Bool = false,
         isThemed: Bool = false,
         keyboardType: UIKeyboardType = .default,
@@ -78,6 +81,7 @@ struct GenericTextField: View {
         self.alignment = alignment
         self.autocapitalization = autocapitalization
         self.isAutocorrectEnabled = isAutocorrectEnabled
+        self.contentType = contentType
         self.isThemed = isThemed
         self.keyboardType = keyboardType
         self.placeholderText = (placeholderText.string, placeholderText.color ?? .gray)
@@ -99,6 +103,7 @@ struct GenericTextField: View {
         )
         .autocorrectionDisabled(!isAutocorrectEnabled)
         .dynamicTypeSize(.large)
+        .textContentType(contentType)
         .textInputAutocapitalization(autocapitalization)
         .foregroundStyle(textColor)
         .keyboardType(keyboardType)

@@ -24,7 +24,7 @@ import MessageKit
 /// ``ChatPageViewService``, which orchestrates the page, and supplies
 /// the message cells – including a system message cell for custom
 /// content and a failed-delivery indicator for undelivered messages.
-final class ChatPageViewController: MessagesViewController {
+final class ChatPageViewController: MessagesViewController, @unchecked Sendable {
     // MARK: - Constants Accessors
 
     private typealias Floats = AppConstants.CGFloats.ChatPageView

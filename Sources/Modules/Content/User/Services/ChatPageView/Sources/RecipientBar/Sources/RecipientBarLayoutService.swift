@@ -6,6 +6,8 @@
 //  Copyright © 2013-2024 NEOTechnica Corporation. All rights reserved.
 //
 
+// swiftlint:disable type_body_length
+
 /* Native */
 import Foundation
 import UIKit
@@ -389,3 +391,5 @@ final class RecipientBarLayoutService {
         }
     }
 }
+
+// swiftlint:enable type_body_length
