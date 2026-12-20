@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grantbrooksgoodman/alert-kit",
       "state" : {
-        "revision" : "a8fa12d34bde43610beb6c9882c2e6f3ef2ca7c4",
-        "version" : "9.0.4"
+        "branch" : "main",
+        "revision" : "fe610355e8be26f54e5d00bdd9f46293e48adb39"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grantbrooksgoodman/app-subsystem",
       "state" : {
-        "revision" : "3c57706b06c103b83a4a41df6aa9c0654243b217",
-        "version" : "35.0.3"
+        "branch" : "duo",
+        "revision" : "9e7dfe9819b7e3335973c0501435cd70d8e5c352"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grantbrooksgoodman/component-kit",
       "state" : {
-        "revision" : "a7ace5c895703cb13ad0478ca9021fb2595344fd",
-        "version" : "6.0.0"
+        "branch" : "main",
+        "revision" : "a7ace5c895703cb13ad0478ca9021fb2595344fd"
       }
     },
     {
@@ -168,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grantbrooksgoodman/networking",
       "state" : {
-        "revision" : "6e283656eb13a6eba6aa2d69bc029ecefea5e940",
-        "version" : "33.0.13"
+        "branch" : "duo",
+        "revision" : "b0d755197f916c084dd412460b4899153713a0b8"
       }
     },
     {
@@ -213,8 +213,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grantbrooksgoodman/translator",
       "state" : {
-        "revision" : "e6fb2dd2b48928c095834c6c7677e782ab4fd624",
-        "version" : "10.0.2"
+        "branch" : "main",
+        "revision" : "e6fb2dd2b48928c095834c6c7677e782ab4fd624"
       }
     }
   ],

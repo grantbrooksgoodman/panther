@@ -119,7 +119,7 @@
       "kind": "remote",
       "repository": "https://github.com/grantbrooksgoodman/networking",
       "version": {
-        "up-to-next-major-version": "33.0.10",
+        "branch": "duo",
       },
     },
   ],
