@@ -115,6 +115,7 @@ final class ChatPageViewController: MessagesViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         laidOutWidth = view.bounds.width
+        viewService.recipientBar?.layout.sizeToFitView()
 
         guard shouldScrollToLastItem else { return }
         shouldScrollToLastItem = false

@@ -152,16 +152,24 @@ final class RecipientBarLayoutService {
         }
     }
 
+    // MARK: - Size to Fit
+
+    func sizeToFitView() {
+        let size = viewController.view.bounds.size
+        recipientBarView?.frame.size.width = size.width - Floats.frameWidthDecrement
+        tableView?.frame.size = size
+    }
+
     // MARK: - UI Configuration
 
     /// Installs the recipient bar's glass effect view, or matches
-    /// its height to the recipient bar if it is already installed.
+    /// its size to the recipient bar if it is already installed.
     func configureGlassEffectView() {
         guard let recipientBarView else { return }
 
         let preExistingViews = recipientBarView.subviews(for: Strings.glassEffectViewSemanticTag)
         guard preExistingViews.isEmpty else {
-            return preExistingViews.forEach { $0.frame.size.height = recipientBarView.frame.size.height }
+            return preExistingViews.forEach { $0.frame.size = recipientBarView.frame.size }
         }
 
         guard let glassEffectView = buildGlassEffectView() else { return }
