@@ -28,6 +28,7 @@ struct NewChatPageView: View {
     // MARK: - Properties
 
     @StateObject var viewModel: ViewModel<NewChatPageReducer>
+    @State private var containerTopSafeAreaInset: CGFloat = 0
 
     // MARK: - Bindings
 
@@ -105,19 +106,11 @@ struct NewChatPageView: View {
                             }
                         }
 
-                    // The top safe area inset follows the
-                    // navigation bar as it minimizes.
-                    GeometryReader { proxy in
-                        Rectangle()
-                            .fill(.bar)
-                            .frame(height: proxy.safeAreaInsets.top)
-                            .offset(y: -proxy.safeAreaInsets.top)
-                            .opacity(viewModel.navigationBarOpacity)
-                    }
-                    .allowsHitTesting(false)
+                    navigationBarBackgroundView
                 }
             }
             .background(ThemeService.isDarkModeActive ? Color.groupedContentBackground : .background)
+            .background { containerTopSafeAreaInsetReader }
             .foregroundStyle(Color.background)
             .interactiveDismissDisabled()
             .preferredStatusBarStyle(
@@ -140,6 +133,18 @@ struct NewChatPageView: View {
                 )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var containerTopSafeAreaInsetReader: some View {
+        GeometryReader { proxy in
+            Color.clear
+                .onChange(
+                    of: proxy.safeAreaInsets.top,
+                    initial: true
+                ) { _, newValue in
+                    containerTopSafeAreaInset = newValue
+                }
+        }
     }
 
     private var doneToolbarButton: NavigationWindow.Toolbar.Item {
@@ -167,6 +172,24 @@ struct NewChatPageView: View {
         guard UIApplication.isGlassTintingEnabled,
               viewModel.shouldUseBoldDoneToolbarButton else { return .navigationBarButton }
         return Colors.tintedGlassToolbarButtonForeground
+    }
+
+    private var navigationBarBackgroundView: some View {
+        // The top safe area inset follows the navigation
+        // bar as it minimizes. What remains of it without
+        // the bar belongs to the container.
+        GeometryReader { proxy in
+            let navigationBarHeight = proxy.safeAreaInsets.top - containerTopSafeAreaInset
+            let visibility = (navigationBarHeight - Floats.navigationBarMinimizedHeight) /
+                Floats.navigationBarBackgroundFadeDistance
+
+            Rectangle()
+                .fill(.bar)
+                .frame(height: proxy.safeAreaInsets.top)
+                .offset(y: -proxy.safeAreaInsets.top)
+                .opacity(viewModel.navigationBarOpacity * min(1, max(0, visibility)))
+        }
+        .allowsHitTesting(false)
     }
 
     private var penPalsToolbarButton: some ToolbarContent {
